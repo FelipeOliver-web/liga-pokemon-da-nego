@@ -808,7 +808,7 @@
   <canvas class="hero-particles" id="heroParticles" aria-hidden="true"></canvas>
   <main>
     <!-- 1. INÍCIO -->
-    <section id="page-inicio" class="page-view" data-page="inicio" aria-labelledby="heroTitle">
+    <section id="page-inicio" class="page-view active" data-page="inicio" aria-labelledby="heroTitle">
       <div class="hero" id="heroParallax">
         <img class="hero-backdrop" id="heroBgImg" src="assets/fundo-pixel.jpg" alt="" aria-hidden="true" style="filter: brightness(0.48) saturate(1.1); transform: scale(1.04); transition: transform 120ms ease-out;" />
         <div class="hero-ambient" aria-hidden="true"></div>
@@ -1469,10 +1469,13 @@
           }).join("");
         }
 
-        document.getElementById("homeFixturesList").innerHTML = standings.duelStats.matches.slice(0, 6).map(m => {
-          const entry = state.duels[m.key] || {};
-          return `<div class="fixture-row"><div class="fixture-pair"><span class="fixture-team">${renderTeamCrest(m.a, "mini-crest")}${escapeHtml(m.a.nome)}</span><span class="fixture-vs">×</span><span class="fixture-team">${renderTeamCrest(m.b, "mini-crest")}${escapeHtml(m.b.nome)}</span></div><div class="fixture-meta"><span class="fixture-date">${escapeHtml(formatDateTimePtBR(entry.dataHora))}</span>${renderStatusTag(m, entry)}</div></div>`;
-        }).join("");
+        const homeFixturesEl = document.getElementById("homeFixturesList");
+        if (homeFixturesEl) {
+          homeFixturesEl.innerHTML = standings.duelStats.matches.slice(0, 6).map(m => {
+            const entry = state.duels[m.key] || {};
+            return `<div class="fixture-row"><div class="fixture-pair"><span class="fixture-team">${renderTeamCrest(m.a, "mini-crest")}${escapeHtml(m.a.nome)}</span><span class="fixture-vs">×</span><span class="fixture-team">${renderTeamCrest(m.b, "mini-crest")}${escapeHtml(m.b.nome)}</span></div><div class="fixture-meta"><span class="fixture-date">${escapeHtml(formatDateTimePtBR(entry.dataHora))}</span>${renderStatusTag(m, entry)}</div></div>`;
+          }).join("");
+        }
         renderHeroStatus();
       }
 
@@ -1491,7 +1494,9 @@
         const { ranked, hasAnyPoints, maxPts } = computeStandings(state);
         const maxRef = Math.max(maxPts.umTurno, ...ranked.map(r => r.total), 1);
         const tieOrder = state.config.desempate.map(k => TIE_LABELS[k] || k).join(" → ");
-        document.getElementById("scoreboardBody").innerHTML = ranked.map(item => {
+        const sbBody = document.getElementById("scoreboardBody");
+        if (!sbBody) return;
+        sbBody.innerHTML = ranked.map(item => {
           const t = item.team;
           const isLeader = hasAnyPoints && item.pos === 1;
           const leagueText = t.ligaCampeao ? "Elite Four + Campeão" : (t.ligaConselho ? "Elite Four" : "—");
@@ -1502,6 +1507,8 @@
       }
 
       function renderDuels() {
+        const listEl = document.getElementById("duelsList");
+        if (!listEl) return;
         const { duelStats } = computeStandings(state);
         const allMatches = duelStats.matches;
         document.getElementById("duelsSummary").textContent = `${allMatches.length} duelos no total · ${duelStats.finishedCount} finalizados (${duelStats.drawCount} empate) · ${duelStats.pendingCount} pendentes${duelStats.canceledCount ? ` · ${duelStats.canceledCount} cancelados` : ""}`;
