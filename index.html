@@ -1,0 +1,1815 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Liga Pokémon da Nego | Noite de Estádio</title>
+  <meta property="og:title" content="Liga Pokémon da Nego" />
+  <meta property="og:description" content="Três equipes, doze treinadores e a disputa pelo título no Cobbleverse 1.8.1." />
+  <meta property="og:image" content="assets/logo-liga.jpg" />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #0c0907;
+      --surface: #15100d;
+      --surface-alt: #1d1612;
+      --line: #312720;
+      --ink: #f7f2ea;
+      --muted: #c6b9a8;
+      --gold: #ffb224;
+      --gold-hover: #ffc352;
+      --gold-ink: #140d07;
+      --crimson: #e03c28;
+      --crimson-hi: #ff9466;
+      --sapphire: #4b86ff;
+      --sapphire-hi: #9dc2ff;
+      --emerald: #28b865;
+      --emerald-hi: #83e8ad;
+      --font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+      --font-body: "Barlow", system-ui, -apple-system, sans-serif;
+      --t-head: clamp(1.625rem, 2.6vw, 2.25rem);
+      --t-sub: clamp(1.2rem, 1.8vw, 1.45rem);
+      --t-body: 1rem;
+      --t-small: 0.875rem;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; background: var(--bg); }
+    body {
+      margin: 0;
+      font-family: var(--font-body);
+      font-size: var(--t-body);
+      line-height: 1.5;
+      color: var(--ink);
+      background: var(--bg);
+      overflow-x: clip;
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+    }
+    main { flex: 1 0 auto; }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; }
+    button, input, select { font-family: inherit; }
+    :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+    .svg-sprite { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+    }
+
+    /* Topo e navegação */
+    .topbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+      background: linear-gradient(180deg, rgba(12,9,7,0.88) 0%, rgba(12,9,7,0) 100%);
+      border-bottom: 1px solid transparent;
+      transition: background-color 200ms var(--ease), border-color 200ms var(--ease);
+    }
+    .topbar.scrolled, .topbar.solid {
+      background: rgba(12, 9, 7, 0.96);
+      border-bottom-color: var(--line);
+    }
+    .topbar-inner {
+      max-width: 1320px; margin: 0 auto;
+      padding: 0 clamp(16px, 4vw, 40px);
+      height: 60px;
+      display: flex; align-items: center; justify-content: space-between; gap: 20px;
+    }
+    .brand {
+      display: inline-flex; align-items: center; gap: 9px;
+      text-decoration: none;
+      font-family: var(--font-display); font-weight: 800;
+      font-size: clamp(1.3rem, 2vw, 1.6rem);
+      letter-spacing: -0.01em; white-space: nowrap; line-height: 1;
+    }
+    .brand-mark { width: 26px; height: 26px; color: var(--gold); flex-shrink: 0; }
+    .nav-links { display: flex; align-items: center; gap: 18px; }
+    .nav-links a {
+      position: relative;
+      text-decoration: none;
+      font-size: var(--t-small); font-weight: 600;
+      color: var(--muted); white-space: nowrap;
+      padding: 8px 0;
+      transition: color 160ms var(--ease);
+    }
+    .nav-links a:hover, .nav-links a:focus-visible { color: var(--ink); }
+    .nav-links a.active { color: var(--gold); }
+    .nav-links a.active::after {
+      content: ""; position: absolute; left: 0; right: 0; bottom: -1px;
+      height: 2px; background: var(--gold);
+    }
+    .nav-links a.nav-admin {
+      border-left: 1px solid var(--line);
+      padding-left: 18px;
+    }
+    .menu-toggle {
+      display: none; align-items: center; justify-content: center;
+      min-height: 44px; padding: 0 14px;
+      border: 1px solid rgba(247,242,234,0.35);
+      background: rgba(12,9,7,0.88);
+      color: var(--ink); font-size: var(--t-small); font-weight: 600; cursor: pointer;
+    }
+    .mobile-drawer {
+      display: none; background: var(--bg);
+      border-bottom: 1px solid var(--line);
+      padding: 6px clamp(16px, 4vw, 40px) 16px;
+      max-height: calc(100svh - 60px);
+      overflow-y: auto;
+    }
+    .mobile-drawer.open { display: flex; flex-direction: column; }
+    .mobile-drawer a {
+      text-decoration: none; font-size: var(--t-body); font-weight: 600;
+      padding: 12px 0; border-bottom: 1px solid var(--line);
+      color: var(--ink); min-height: 44px; display: flex; align-items: center;
+      justify-content: space-between;
+    }
+    .mobile-drawer a:last-child { border-bottom: 0; }
+    .mobile-drawer a.active { color: var(--gold); }
+
+    /* Páginas */
+    .page-view { display: none; }
+    .page-view.active { display: block; animation: pageIn 220ms var(--ease); }
+    @keyframes pageIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Hero (Início) — fiel a docs/arte-1.html */
+    .hero {
+      position: relative; min-height: 100svh;
+      display: flex; flex-direction: column;
+      background: var(--bg); overflow: clip;
+    }
+    .hero-backdrop {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; object-position: center 28%;
+      filter: blur(34px) brightness(0.28) saturate(1.12);
+      transform: scale(1.12); pointer-events: none; z-index: 0;
+    }
+    .hero-ambient {
+      position: absolute; inset: 0; z-index: 1; pointer-events: none;
+      background:
+        linear-gradient(180deg, rgba(12,9,7,0.58) 0%, rgba(12,9,7,0.14) 24%, rgba(12,9,7,0.34) 68%, #0c0907 96%),
+        radial-gradient(ellipse 72% 48% at 50% 62%, rgba(255,178,36,0.08) 0%, transparent 72%);
+    }
+    .hero-stage {
+      position: relative; z-index: 2; flex: 1 0 auto;
+      display: flex; align-items: center; justify-content: center;
+      padding: 54px clamp(0px, 2vw, 28px) 0;
+    }
+    .hero-frame {
+      position: relative;
+      width: min(100%, calc(max(220px, 100svh - 268px) * 16 / 9), 1240px);
+      aspect-ratio: 16 / 9; flex-shrink: 0;
+    }
+    .hero-media {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+      -webkit-mask-image:
+        linear-gradient(90deg, transparent 0%, #000 5%, #000 97.5%, transparent 100%),
+        linear-gradient(180deg, transparent 0%, #000 7%, #000 92%, transparent 100%);
+      -webkit-mask-composite: source-in;
+      mask-image:
+        linear-gradient(90deg, transparent 0%, #000 5%, #000 97.5%, transparent 100%),
+        linear-gradient(180deg, transparent 0%, #000 7%, #000 92%, transparent 100%);
+      mask-composite: intersect;
+    }
+    .hero-horizon {
+      position: relative; z-index: 4; margin-top: 12px;
+      padding: 16px clamp(16px, 4vw, 40px) 28px;
+      background: linear-gradient(180deg, rgba(12,9,7,0) 0%, rgba(12,9,7,0.94) 24%, #0c0907 100%);
+    }
+    .hero-horizon-inner {
+      max-width: 1320px; margin: 0 auto;
+      display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+      align-items: end; gap: 20px 40px;
+    }
+    .hero-title-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+    .hero-title {
+      margin: 0; font-family: var(--font-display); font-weight: 800;
+      font-size: clamp(2.55rem, 4.5vw, 4.35rem);
+      line-height: 0.92; letter-spacing: -0.02em; text-transform: uppercase; color: var(--ink);
+    }
+    .hero-title .accent { color: var(--gold); }
+    .hero-status {
+      display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap;
+      font-size: var(--t-small); color: var(--muted); font-weight: 500;
+    }
+    .hero-status-label {
+      text-transform: uppercase; letter-spacing: 0.08em;
+      font-size: 0.75rem; font-weight: 700; color: var(--gold);
+    }
+    .hero-status-value { color: var(--ink); font-weight: 700; }
+    .cd-inline { display: inline-flex; align-items: baseline; gap: 10px; color: var(--muted); }
+    .cd-inline strong { color: var(--ink); font-family: var(--font-display); font-size: 1.25rem; font-weight: 800; margin-right: 2px; }
+
+    .hero-action-col {
+      display: flex; flex-direction: column; align-items: flex-end; text-align: right; gap: 12px;
+    }
+    .hero-copy {
+      margin: 0; max-width: 42ch;
+      font-size: var(--t-body); font-weight: 500; color: var(--muted); line-height: 1.4;
+    }
+    .cta-btn {
+      position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      min-height: 48px; padding: 0 24px; border: 0;
+      background: var(--gold); color: var(--gold-ink);
+      font-size: var(--t-body); font-weight: 700; text-decoration: none;
+      cursor: pointer; white-space: nowrap;
+      clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%);
+      transition: background-color 180ms var(--ease), transform 180ms var(--ease);
+    }
+    .cta-btn:hover { background: var(--gold-hover); transform: translateY(-2px); }
+    .cta-btn:disabled, .cta-btn.is-reserved {
+      background: var(--surface-alt); color: var(--muted);
+      border: 1px solid var(--line); cursor: not-allowed; clip-path: none; transform: none;
+    }
+    .cta-feedback {
+      min-height: 1.25em; margin: -4px 0 0;
+      font-size: var(--t-small); font-weight: 500; color: var(--gold);
+    }
+    .cta-feedback a { color: var(--ink); text-decoration: underline; margin-left: 6px; }
+
+    /* Botões secundários e links */
+    .btn-ghost {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      min-height: 44px; padding: 0 18px;
+      border: 1px solid var(--line); background: var(--surface);
+      color: var(--ink); font-size: var(--t-small); font-weight: 600;
+      text-decoration: none; cursor: pointer; white-space: nowrap;
+      transition: border-color 160ms var(--ease), background-color 160ms var(--ease), color 160ms var(--ease);
+    }
+    .btn-ghost:hover { border-color: var(--gold); background: var(--surface-alt); color: var(--gold); }
+    .btn-danger {
+      border-color: rgba(224, 60, 40, 0.55); color: var(--crimson-hi);
+    }
+    .btn-danger:hover { border-color: var(--crimson); background: rgba(224, 60, 40, 0.14); color: var(--ink); }
+    .btn-danger.confirming {
+      background: var(--crimson); border-color: var(--crimson); color: var(--ink);
+    }
+    .text-link {
+      font-size: var(--t-small); font-weight: 600; color: var(--gold);
+      text-decoration: none; white-space: nowrap;
+    }
+    .text-link:hover { text-decoration: underline; }
+
+    /* Seções internas e faixas */
+    .teams-band { background: var(--surface); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .container { max-width: 1320px; margin: 0 auto; padding: clamp(40px, 5vw, 68px) clamp(16px, 4vw, 40px); }
+    .page-shell { max-width: 1320px; margin: 0 auto; padding: 88px clamp(16px, 4vw, 40px) 64px; }
+    .page-head {
+      display: flex; align-items: flex-end; justify-content: space-between;
+      gap: 14px 28px; flex-wrap: wrap;
+      padding-bottom: 20px; border-bottom: 1px solid var(--line); margin-bottom: 24px;
+    }
+    .page-title {
+      margin: 0; font-family: var(--font-display); font-weight: 800;
+      font-size: clamp(2.1rem, 4vw, 3.1rem); line-height: 0.96;
+      letter-spacing: -0.02em; text-transform: uppercase; color: var(--ink);
+    }
+    .page-lead { margin: 8px 0 0; max-width: 64ch; font-size: var(--t-body); color: var(--muted); }
+    .section-head {
+      display: flex; align-items: baseline; justify-content: space-between;
+      gap: 10px 24px; flex-wrap: wrap; margin-bottom: 24px;
+    }
+    .section-title {
+      margin: 0; font-family: var(--font-display); font-weight: 800;
+      font-size: var(--t-head); line-height: 1; letter-spacing: -0.015em; color: var(--ink);
+    }
+    .section-meta { margin: 0; font-size: var(--t-small); font-weight: 500; color: var(--muted); }
+
+    .demo-banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px 20px; flex-wrap: wrap;
+      padding: 10px 16px; margin-bottom: 22px;
+      background: var(--surface-alt);
+      border-left: 3px solid var(--gold);
+      font-size: var(--t-small); color: var(--muted);
+    }
+    .demo-banner strong { color: var(--ink); }
+
+    /* Placas de equipe (Início + Equipes) */
+    .scoreboard-grid {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+    }
+    .scoreboard-grid.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .team-slot {
+      position: relative; display: grid; grid-template-columns: 58px minmax(0, 1fr);
+      align-items: center; gap: 18px;
+      padding: 26px 24px 26px 30px;
+      border-right: 1px solid var(--line);
+      transition: background-color 180ms var(--ease);
+    }
+    .scoreboard-grid:not(.four) .team-slot:last-child { border-right: 0; }
+    .scoreboard-grid.four .team-slot:nth-child(2n) { border-right: 0; }
+    .scoreboard-grid.four .team-slot:nth-child(1),
+    .scoreboard-grid.four .team-slot:nth-child(2) { border-bottom: 1px solid var(--line); }
+    .team-slot::before {
+      content: ""; position: absolute; left: 0; top: 0; bottom: 0;
+      width: 5px; background: var(--team-color);
+    }
+    .team-slot:hover { background: var(--surface-alt); }
+    .team-emblem { width: 58px; height: 58px; flex-shrink: 0; }
+    .team-info { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+    .team-name {
+      margin: 0; font-family: var(--font-display); font-weight: 800;
+      font-size: var(--t-head); line-height: 1; color: var(--ink);
+    }
+    .team-roster {
+      display: inline-flex; align-items: center; flex-wrap: wrap; gap: 8px 12px;
+      font-size: var(--t-small); font-weight: 500; color: var(--muted);
+    }
+    .roster-slots { display: inline-flex; gap: 4px; }
+    .roster-slots i {
+      display: block; width: 6px; height: 13px;
+      border: 1px solid var(--team-color); opacity: 0.78;
+    }
+
+    /* Detalhe de equipes (#equipes) */
+    .teams-detail-list {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+    }
+    .team-panel {
+      position: relative; background: var(--surface);
+      border: 1px solid var(--line); border-left: 5px solid var(--team-color);
+      padding: 24px; display: flex; flex-direction: column; gap: 18px;
+    }
+    .team-panel-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    }
+    .team-panel-id { display: flex; align-items: center; gap: 14px; min-width: 0; }
+    .team-panel-rank {
+      font-family: var(--font-display); font-weight: 800; font-size: 1.05rem;
+      letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); white-space: nowrap;
+    }
+    .team-panel-rank.is-leader { color: var(--gold); }
+    .roster-list {
+      list-style: none; margin: 0; padding: 0;
+      border-top: 1px solid var(--line);
+    }
+    .roster-list li {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 9px 0; border-bottom: 1px solid var(--line); font-size: var(--t-small);
+    }
+    .roster-idx { color: var(--muted); font-weight: 600; width: 22px; display: inline-block; }
+    .roster-name { color: var(--ink); font-weight: 600; }
+    .roster-tag { color: var(--muted); font-size: 0.8rem; }
+    .team-stats-strip {
+      display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px;
+    }
+    .stat-mini { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .stat-mini span { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat-mini strong { font-family: var(--font-display); font-size: 1.25rem; font-weight: 800; color: var(--ink); }
+    .stat-mini.is-total strong { color: var(--gold); }
+
+    /* Confrontos e abertura */
+    .league-split {
+      display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+      gap: 40px 56px; align-items: start;
+    }
+    .fixtures-list { margin-top: 18px; border-top: 1px solid var(--line); }
+    .fixture-row {
+      display: grid; grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center; gap: 8px 20px;
+      padding: 16px 0; border-bottom: 1px solid var(--line);
+    }
+    .fixture-pair { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .fixture-team {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: var(--t-body); font-weight: 600; color: var(--ink); white-space: nowrap;
+    }
+    .mini-crest { width: 24px; height: 24px; flex-shrink: 0; }
+    .fixture-vs {
+      font-family: var(--font-display); font-weight: 800;
+      font-size: var(--t-body); color: var(--gold); padding: 0 2px;
+    }
+    .fixture-meta {
+      display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: flex-end;
+    }
+    .fixture-date { font-size: var(--t-small); font-weight: 500; color: var(--muted); white-space: nowrap; }
+    .status-tag {
+      display: inline-flex; align-items: center; min-height: 26px; padding: 2px 10px;
+      border: 1px solid var(--line); font-size: 0.78rem; font-weight: 600;
+      color: var(--muted); white-space: nowrap;
+    }
+    .status-tag.is-win { color: var(--team-text, var(--ink)); border-color: var(--team-color, var(--line)); }
+    .status-tag.is-draw { color: var(--ink); border-color: var(--muted); }
+    .status-tag.is-canceled { color: var(--muted); border-style: dashed; text-decoration: line-through; }
+    .status-tag.is-confirm { color: var(--gold); border-color: rgba(255, 178, 36, 0.5); }
+
+    .opening-panel {
+      padding: 26px 28px; background: var(--surface); border-left: 4px solid var(--gold);
+    }
+    .opening-panel h2, .opening-panel h3 {
+      margin: 0 0 12px; font-family: var(--font-display); font-weight: 800;
+      font-size: var(--t-head); line-height: 1.02; color: var(--ink);
+    }
+    .opening-panel p { margin: 0 0 16px; font-size: var(--t-body); color: var(--muted); }
+    .group-slot {
+      padding-top: 14px; border-top: 1px solid var(--line);
+      font-size: var(--t-small); font-weight: 600; color: var(--ink);
+    }
+    .group-slot span { display: block; margin-top: 4px; font-weight: 400; color: var(--muted); }
+
+    /* Tabelas */
+    .table-wrap {
+      background: var(--surface); border: 1px solid var(--line);
+      overflow-x: auto; -webkit-overflow-scrolling: touch;
+    }
+    table { width: 100%; border-collapse: collapse; text-align: left; min-width: 660px; }
+    th, td {
+      padding: 14px 16px; border-bottom: 1px solid var(--line);
+      font-size: var(--t-small); vertical-align: middle;
+    }
+    th {
+      background: var(--surface-alt); color: var(--muted);
+      font-family: var(--font-display); font-weight: 700;
+      font-size: 0.9rem; letter-spacing: 0.05em; text-transform: uppercase;
+      white-space: nowrap;
+    }
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr:hover { background: var(--surface-alt); }
+    .td-team { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; color: var(--ink); white-space: nowrap; }
+    .td-sub { display: block; font-size: 0.78rem; color: var(--muted); font-weight: 400; margin-top: 2px; }
+    .td-pos { font-family: var(--font-display); font-weight: 800; font-size: 1.25rem; color: var(--muted); }
+    .td-pos.is-leader { color: var(--gold); }
+    .td-total { font-family: var(--font-display); font-weight: 800; font-size: 1.4rem; color: var(--ink); }
+    .td-total.is-leader { color: var(--gold); }
+    .tie-note {
+      display: inline-block; margin-top: 4px;
+      font-size: 0.75rem; font-weight: 600; color: var(--muted);
+    }
+
+    /* Barras de progresso */
+    .race-bars {
+      margin-top: 28px; padding: 24px; background: var(--surface); border: 1px solid var(--line);
+    }
+    .race-row { margin-top: 14px; }
+    .race-row:first-of-type { margin-top: 12px; }
+    .race-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      font-size: var(--t-small); margin-bottom: 6px;
+    }
+    .race-track { height: 10px; background: var(--bg); border: 1px solid var(--line); }
+    .race-fill { height: 100%; background: var(--team-color, var(--gold)); transition: width 260ms var(--ease); }
+
+    .weight-track { height: 7px; background: var(--bg); border: 1px solid var(--line); margin-top: 6px; min-width: 110px; }
+    .weight-fill { height: 100%; background: var(--gold); }
+
+    /* Filtros e abas */
+    .filter-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px 20px; flex-wrap: wrap; margin-bottom: 20px;
+    }
+    .tab-group { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; border-bottom: 1px solid var(--line); }
+    .tab-btn {
+      min-height: 44px; padding: 0 16px; border: 0; border-bottom: 2px solid transparent;
+      background: transparent; color: var(--muted);
+      font-size: var(--t-small); font-weight: 600; cursor: pointer;
+      transition: color 160ms var(--ease), border-color 160ms var(--ease);
+    }
+    .tab-btn:hover { color: var(--ink); }
+    .tab-btn.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+    /* Rodadas de Duelos */
+    .round-block { margin-bottom: 28px; }
+    .round-head {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      padding-bottom: 8px; border-bottom: 2px solid var(--line);
+    }
+    .round-title {
+      margin: 0; font-family: var(--font-display); font-weight: 800;
+      font-size: 1.35rem; text-transform: uppercase; letter-spacing: 0.02em; color: var(--ink);
+    }
+    .duel-note { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
+
+    /* Regras */
+    .tie-strip {
+      display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px;
+      margin-top: 18px; padding: 14px 18px;
+      background: var(--surface); border-left: 3px solid var(--gold);
+      font-size: var(--t-small); color: var(--muted);
+    }
+    .tie-strip strong { color: var(--ink); }
+    .rules-list { margin-top: 28px; border-top: 1px solid var(--line); }
+    .rule-row {
+      display: grid; grid-template-columns: 44px minmax(0, 1fr);
+      gap: 14px; padding: 18px 0; border-bottom: 1px solid var(--line); align-items: start;
+    }
+    .rule-num {
+      font-family: var(--font-display); font-weight: 800;
+      font-size: 1.25rem; color: var(--gold); line-height: 1.1;
+    }
+    .rule-row h3 { margin: 0 0 4px; font-size: var(--t-body); font-weight: 700; color: var(--ink); }
+    .rule-row p { margin: 0; font-size: var(--t-small); color: var(--muted); }
+
+    /* Mods */
+    .mods-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px;
+    }
+    .mod-card {
+      background: var(--surface); border: 1px solid var(--line);
+      border-left: 4px solid var(--line);
+      padding: 20px; display: flex; flex-direction: column; gap: 10px;
+      transition: border-color 160ms var(--ease), background-color 160ms var(--ease);
+    }
+    .mod-card:hover { background: var(--surface-alt); border-left-color: var(--gold); }
+    .mod-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .mod-name {
+      margin: 0; font-family: var(--font-display); font-weight: 800;
+      font-size: 1.35rem; line-height: 1.05; color: var(--ink);
+    }
+    .mod-cat { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; font-weight: 600; }
+    .mod-desc { margin: 0; font-size: var(--t-small); color: var(--muted); flex: 1 0 auto; }
+    .mod-foot {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      padding-top: 12px; border-top: 1px solid var(--line);
+      font-size: 0.78rem; color: var(--muted);
+    }
+    .mod-link {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: var(--t-small); font-weight: 600; color: var(--gold); text-decoration: none;
+    }
+    .mod-link:hover { text-decoration: underline; }
+
+    /* Entrar / WhatsApp */
+    .join-grid {
+      display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 32px 48px; align-items: start;
+    }
+    .join-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
+    .url-preview {
+      margin-top: 14px; padding: 10px 14px; background: var(--bg);
+      border: 1px solid var(--line); font-size: var(--t-small); color: var(--muted);
+      word-break: break-all;
+    }
+
+    /* Admin */
+    .admin-gate {
+      max-width: 580px; background: var(--surface);
+      border: 1px solid var(--line); border-left: 4px solid var(--gold); padding: 28px;
+    }
+    .admin-gate h2 {
+      margin: 0 0 10px; font-family: var(--font-display); font-weight: 800;
+      font-size: var(--t-head); color: var(--ink);
+    }
+    .admin-gate p { margin: 0 0 16px; color: var(--muted); font-size: var(--t-small); }
+    .admin-toolbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap;
+      padding: 14px 18px; background: var(--surface); border: 1px solid var(--line);
+      margin-bottom: 20px;
+    }
+    .admin-toolbar-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .admin-panel-box {
+      background: var(--surface); border: 1px solid var(--line);
+      padding: 24px; margin-top: 18px;
+    }
+    .form-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label {
+      font-size: var(--t-small); font-weight: 600; color: var(--ink);
+    }
+    .field .hint { font-size: 0.78rem; color: var(--muted); }
+    .field input[type="text"],
+    .field input[type="url"],
+    .field input[type="number"],
+    .field input[type="email"],
+    .field input[type="password"],
+    .field input[type="datetime-local"],
+    .field select {
+      min-height: 44px; padding: 8px 12px;
+      background: var(--bg); color: var(--ink);
+      border: 1px solid var(--line); font-size: 1rem;
+      width: 100%;
+    }
+    .field input:disabled { opacity: 0.55; cursor: not-allowed; }
+    .check-row {
+      display: inline-flex; align-items: center; gap: 10px;
+      min-height: 44px; cursor: pointer; font-size: var(--t-small); color: var(--ink);
+    }
+    .check-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--gold); }
+    .preset-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+    .admin-team-card {
+      background: var(--bg); border: 1px solid var(--line);
+      border-left: 4px solid var(--team-color); padding: 18px; margin-bottom: 16px;
+    }
+    .admin-team-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--line);
+    }
+    .admin-team-total {
+      font-family: var(--font-display); font-weight: 800; font-size: 1.5rem; color: var(--gold);
+    }
+    .admin-duel-row {
+      display: grid; grid-template-columns: minmax(220px, 1.1fr) minmax(190px, 0.9fr) minmax(190px, 0.9fr) minmax(160px, 0.8fr);
+      gap: 12px; align-items: end;
+      padding: 16px 0; border-bottom: 1px solid var(--line);
+    }
+    .admin-duel-row:last-child { border-bottom: 0; }
+    .admin-duel-pair { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-weight: 700; min-height: 44px; }
+    .toast-bar {
+      position: fixed; right: 16px; bottom: 16px; z-index: 80;
+      max-width: min(420px, calc(100% - 32px));
+      padding: 12px 16px; background: var(--surface-alt);
+      border: 1px solid var(--gold); color: var(--ink);
+      font-size: var(--t-small); font-weight: 600;
+      opacity: 0; transform: translateY(10px); pointer-events: none;
+      transition: opacity 180ms var(--ease), transform 180ms var(--ease);
+    }
+    .toast-bar.show { opacity: 1; transform: translateY(0); }
+
+    /* Rodapé */
+    .site-footer {
+      border-top: 1px solid var(--line);
+      padding: 20px clamp(16px, 4vw, 40px);
+      background: var(--bg);
+    }
+    .footer-inner {
+      max-width: 1320px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px 20px; flex-wrap: wrap;
+      font-size: var(--t-small); color: var(--muted);
+    }
+
+    @media (max-width: 960px) {
+      .hero-horizon-inner { grid-template-columns: 1fr; gap: 16px; }
+      .hero-action-col { align-items: flex-start; text-align: left; }
+      .scoreboard-grid, .scoreboard-grid.four { grid-template-columns: 1fr; }
+      .team-slot, .scoreboard-grid.four .team-slot:nth-child(n) {
+        border-right: 0; border-bottom: 1px solid var(--line);
+      }
+      .scoreboard-grid .team-slot:last-child { border-bottom: 0; }
+      .league-split, .join-grid { grid-template-columns: 1fr; gap: 32px; }
+      .admin-duel-row { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 900px) {
+      .nav-links { display: none; }
+      .menu-toggle { display: inline-flex; }
+    }
+    @media (max-width: 680px) {
+      .hero-stage { padding: 58px 0 0; }
+      .hero-frame { width: 100%; max-width: 100%; }
+      .hero-media {
+        -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 5%, #000 92%, transparent 100%);
+        mask-image: linear-gradient(180deg, transparent 0%, #000 5%, #000 92%, transparent 100%);
+      }
+      .hero-horizon { margin-top: 10px; padding: 10px 16px 28px; }
+      .hero-title { font-size: clamp(2.55rem, 12.8vw, 3.6rem); }
+      .hero-title .accent { display: block; }
+      .cta-btn { width: 100%; }
+      .team-slot { grid-template-columns: 48px minmax(0, 1fr); gap: 14px; padding: 20px 16px 20px 22px; }
+      .team-emblem { width: 48px; height: 48px; }
+      .fixture-row { grid-template-columns: 1fr; gap: 8px; }
+      .fixture-meta { justify-content: flex-start; }
+      .team-stats-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .admin-duel-row { grid-template-columns: 1fr; }
+      .page-shell { padding-top: 80px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <svg class="svg-sprite" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="crest-brand" viewBox="0 0 28 28">
+        <path d="M4.5 5C6.8 6.2 8.7 8.4 9.5 11L14 7.5L18.5 11C19.3 8.4 21.2 6.2 23.5 5C23.1 9.5 21.5 12.8 19.6 15.2L21.5 18L14 25L6.5 18L8.4 15.2C6.5 12.8 4.9 9.5 4.5 5Z" fill="currentColor" />
+        <path d="M14 11.2L17 15.4L14 20.5L11 15.4L14 11.2Z" fill="#0c0907" />
+        <path d="M14 13.4L15.4 15.5L14 18L12.6 15.5L14 13.4Z" fill="currentColor" />
+      </symbol>
+      <symbol id="crest-crimson" viewBox="0 0 64 64">
+        <path d="M32 4L52 12L56 26C55 40 46 51 32 60C18 51 9 40 8 26L12 12Z" fill="#e03c28" />
+        <path d="M32 9L47 15.5L50.2 26.5C49.4 37.8 42.3 46.8 32 54C21.7 46.8 14.6 37.8 13.8 26.5L17 15.5Z" fill="#120d0a" />
+        <path d="M32 12L38 25L44 19L46 31C45 39 39.5 45.5 32 49C24.5 45.5 19 39 18 31L20 19L26 25Z" fill="#e03c28" />
+        <path d="M32 24L37 33L32 44L27 33Z" fill="#120d0a" />
+        <path d="M32 28L34.8 34L32 40.5L29.2 34Z" fill="#ff9466" />
+      </symbol>
+      <symbol id="crest-sapphire" viewBox="0 0 64 64">
+        <path d="M32 3L42 12L54 15L51 35L32 61L13 35L10 15L22 12Z" fill="#4b86ff" />
+        <path d="M32 8.5L40 15.8L48.5 18L46 33.8L32 53.5L18 33.8L15.5 18L24 15.8Z" fill="#120d0a" />
+        <circle cx="32" cy="30" r="10.5" fill="none" stroke="#4b86ff" stroke-width="2" />
+        <path d="M32 13L28 26L18.5 30L28 34L32 47Z" fill="#9dc2ff" />
+        <path d="M32 13L36 26L45.5 30L36 34L32 47Z" fill="#4b86ff" />
+      </symbol>
+      <symbol id="crest-emerald" viewBox="0 0 64 64">
+        <path d="M10 10H21V15H27V9H37V15H43V10H54V27C54 41 44.5 52 32 60C19.5 52 10 41 10 27Z" fill="#28b865" />
+        <path d="M15 19H49V27.5C49 38.3 41.5 47.3 32 54C22.5 47.3 15 38.3 15 27.5Z" fill="#120d0a" />
+        <path d="M18 24H25L32 39.5L39 24H46L32 49.5Z" fill="#28b865" />
+        <path d="M32 21L28.5 26.5L30.2 35.5L32 38.5Z" fill="#83e8ad" />
+      </symbol>
+      <symbol id="crest-gold" viewBox="0 0 64 64">
+        <path d="M32 4L54 15L49 41L32 60L15 41L10 15Z" fill="#ffb224" />
+        <path d="M32 9.5L48.5 18L44.5 39L32 53L19.5 39L15.5 18Z" fill="#120d0a" />
+        <path d="M32 14L38 25H46L36 35L40 46L32 39L24 46L28 35L18 25H26Z" fill="#ffb224" />
+        <path d="M32 21L35 28L32 34L29 28Z" fill="#ffe299" />
+      </symbol>
+      <symbol id="icon-ext" viewBox="0 0 16 16">
+        <path d="M6 3H13V10M13 3L5 11M12 13H3V4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" />
+      </symbol>
+    </defs>
+  </svg>
+
+  <header class="topbar" id="topbar">
+    <div class="topbar-inner">
+      <a href="#inicio" class="brand" data-route="inicio">
+        <svg class="brand-mark" aria-hidden="true"><use href="#crest-brand"></use></svg>
+        <span id="brandTitle">Liga da Nego</span>
+      </a>
+      <nav class="nav-links" aria-label="Navegação principal" id="desktopNav">
+        <a href="#inicio" data-route="inicio">Início</a>
+        <a href="#equipes" data-route="equipes">Equipes</a>
+        <a href="#placar" data-route="placar">Placar</a>
+        <a href="#duelos" data-route="duelos">Duelos</a>
+        <a href="#regras" data-route="regras">Pontos e Regras</a>
+        <a href="#mods" data-route="mods">Mods</a>
+        <a href="#entrar" data-route="entrar">Entrar</a>
+      </nav>
+      <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="mobileDrawer">Menu</button>
+    </div>
+    <nav class="mobile-drawer" id="mobileDrawer" aria-label="Navegação móvel">
+      <a href="#inicio" data-route="inicio">Início</a>
+      <a href="#equipes" data-route="equipes">Equipes</a>
+      <a href="#placar" data-route="placar">Placar</a>
+      <a href="#duelos" data-route="duelos">Duelos</a>
+      <a href="#regras" data-route="regras">Pontos e Regras</a>
+      <a href="#mods" data-route="mods">Mods</a>
+      <a href="#entrar" data-route="entrar">Entrar</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- 1. INÍCIO -->
+    <section id="page-inicio" class="page-view" data-page="inicio" aria-labelledby="heroTitle">
+      <div class="hero">
+        <img class="hero-backdrop" src="assets/fundo-liga.jpg" alt="" aria-hidden="true" style="filter: brightness(0.42) saturate(1.1); transform: none;" />
+        <div class="hero-ambient" aria-hidden="true"></div>
+        <div class="hero-stage">
+          <div class="hero-frame" style="width:min(360px, 78vw); aspect-ratio: 1 / 1;">
+            <img class="hero-media" src="assets/logo-liga.jpg" alt="Logo oficial da Liga Pokémon da Nego" style="border-radius: 50%; border: 3px solid var(--gold); box-shadow: 0 18px 50px rgba(0,0,0,0.75); -webkit-mask-image: none; mask-image: none;" />
+          </div>
+        </div>
+        <div class="hero-horizon">
+          <div class="hero-horizon-inner">
+            <div class="hero-title-col">
+              <h1 class="hero-title" id="heroTitle">Liga Pokémon <span class="accent">da Nego</span></h1>
+              <div class="hero-status" id="heroStatus" aria-live="polite"></div>
+            </div>
+            <div class="hero-action-col">
+              <p class="hero-copy" id="heroCopy">Três equipes, doze treinadores e a noite da final. Estreia em breve.</p>
+              <button type="button" class="cta-btn" id="heroWaBtn">Entrar no grupo do WhatsApp</button>
+              <p class="cta-feedback" id="heroWaFeedback" role="status" aria-live="polite"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="teams-band">
+        <div class="container">
+          <div class="section-head">
+            <h2 class="section-title">Equipes na arena</h2>
+            <p class="section-meta"><span id="homeTeamsMeta">3 equipes confirmadas, 4 treinadores por time</span> · <a href="#placar" class="text-link">Ver placar completo</a></p>
+          </div>
+          <div class="scoreboard-grid" id="homeTeamsGrid"></div>
+        </div>
+      </div>
+
+      <div class="league-band">
+        <div class="container">
+          <div class="league-split">
+            <div>
+              <div class="section-head" style="margin-bottom:0;">
+                <h2 class="section-title">Confrontos da fase inicial</h2>
+                <p class="section-meta">Todos contra todos · <a href="#duelos" class="text-link">Abrir calendário</a></p>
+              </div>
+              <div class="fixtures-list" id="homeFixturesList"></div>
+            </div>
+            <aside class="opening-panel">
+              <h2 id="homeOpeningTitle">Abertura em breve</h2>
+              <p>A data oficial de início e os resultados atualizados serão publicados pela organização. Consulte as regras provisórias e a lista de mods em avaliação antes da estreia.</p>
+              <div class="group-slot">
+                Grupo oficial no WhatsApp
+                <span id="homeGroupNote">Espaço reservado para o link de convite antes da estreia.</span>
+              </div>
+              <div class="join-actions">
+                <a href="#entrar" class="btn-ghost">Área do grupo</a>
+                <a href="#regras" class="btn-ghost">Pontos e regras</a>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. EQUIPES -->
+    <section id="page-equipes" class="page-view" data-page="equipes" aria-labelledby="equipesTitle">
+      <div class="page-shell">
+        <div class="demo-banner" data-demo-banner hidden>
+          <span><strong>Dados de teste:</strong> nomes de treinadores e pontuações abaixo são fictícios para validação visual.</span>
+        </div>
+        <div class="page-head">
+          <div>
+            <h1 class="page-title" id="equipesTitle">Equipes</h1>
+            <p class="page-lead" id="equipesLead">3 equipes de 4 treinadores, sem restrição de tipo Pokémon. Os pontos abaixo atualizam automaticamente pelo placar e pelos duelos.</p>
+          </div>
+          <a href="#placar" class="btn-ghost">Ver classificação</a>
+        </div>
+        <div class="teams-detail-list" id="teamsDetailList"></div>
+      </div>
+    </section>
+
+    <!-- 3. PLACAR -->
+    <section id="page-placar" class="page-view" data-page="placar" aria-labelledby="placarTitle">
+      <div class="page-shell">
+        <div class="demo-banner" data-demo-banner hidden>
+          <span><strong>Dados de teste:</strong> placar demonstrativo validando soma por categoria e desempate real.</span>
+        </div>
+        <div class="page-head">
+          <div>
+            <h1 class="page-title" id="placarTitle">Placar</h1>
+            <p class="page-lead" id="placarLead">Classificação geral somando Pokédex, Insígnias, Liga Pokémon e Duelos X1. Atualização imediata quando um resultado é lançado.</p>
+          </div>
+          <a href="#regras" class="btn-ghost">Critérios de pontuação</a>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Pos</th>
+                <th>Equipe</th>
+                <th>Pokédex</th>
+                <th>Insígnias</th>
+                <th>Liga</th>
+                <th>Duelos X1</th>
+                <th>Total</th>
+              </tr>
+            </thead>
+            <tbody id="scoreboardBody"></tbody>
+          </table>
+        </div>
+        <div class="tie-strip" id="scoreboardTieStrip"></div>
+        <div class="race-bars" id="raceBars"></div>
+      </div>
+    </section>
+
+    <!-- 4. DUELOS -->
+    <section id="page-duelos" class="page-view" data-page="duelos" aria-labelledby="duelosTitle">
+      <div class="page-shell">
+        <div class="demo-banner" data-demo-banner hidden>
+          <span><strong>Modo leitura:</strong> os resultados e datas dos duelos são atualizados exclusivamente pela organização.</span>
+        </div>
+        <div class="page-head">
+          <div>
+            <h1 class="page-title" id="duelosTitle">Duelos</h1>
+            <p class="page-lead" id="duelosLead">Calendário todos-contra-todos (round-robin). Cada resultado confirmado atualiza o placar e a tabela de equipes automaticamente.</p>
+          </div>
+        </div>
+        <div class="filter-bar">
+          <div class="tab-group" id="duelFilters" role="tablist" aria-label="Filtrar duelos">
+            <button type="button" class="tab-btn active" data-duel-filter="todos" role="tab" aria-selected="true">Todos</button>
+            <button type="button" class="tab-btn" data-duel-filter="pendentes" role="tab" aria-selected="false">Pendentes</button>
+            <button type="button" class="tab-btn" data-duel-filter="finalizados" role="tab" aria-selected="false">Finalizados</button>
+          </div>
+          <p class="section-meta" id="duelsSummary"></p>
+        </div>
+        <div id="duelsList"></div>
+      </div>
+    </section>
+
+    <!-- 5. PONTOS E REGRAS -->
+    <section id="page-regras" class="page-view" data-page="regras" aria-labelledby="regrasTitle">
+      <div class="page-shell">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title" id="regrasTitle">Pontos e Regras</h1>
+            <p class="page-lead">Valores provisórios em configuração pela organização.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Categoria</th>
+                <th>Regra de cálculo</th>
+                <th>Teto</th>
+                <th>Peso no máximo teórico</th>
+              </tr>
+            </thead>
+            <tbody id="pointsTableBody"></tbody>
+          </table>
+        </div>
+        <div class="tie-strip" id="rulesTieStrip"></div>
+        <div class="rules-list">
+          <div class="rule-row">
+            <span class="rule-num">01</span>
+            <div>
+              <h3>Respeito e sem grief</h3>
+              <p>Bases, construções e baús das demais equipes são invioláveis. Qualquer conflito é analisado pela organização.</p>
+            </div>
+          </div>
+          <div class="rule-row">
+            <span class="rule-num">02</span>
+            <div>
+              <h3>Trocas justas</h3>
+              <p>Trocas de Pokémon e itens devem ser combinadas em comum acordo entre os jogadores, sem aproveitamento.</p>
+            </div>
+          </div>
+          <div class="rule-row">
+            <span class="rule-num">03</span>
+            <div>
+              <h3>Level cap da semana</h3>
+              <p>Todas as equipes seguem o limite de nível divulgado pela organização antes de cada rodada ou ginásio.</p>
+            </div>
+          </div>
+          <div class="rule-row">
+            <span class="rule-num">04</span>
+            <div>
+              <h3>Composição livre</h3>
+              <p>Cada equipe tem 4 treinadores, sem restrição de tipo Pokémon. As insígnias contam apenas uma vez por equipe.</p>
+            </div>
+          </div>
+          <div class="rule-row">
+            <span class="rule-num">05</span>
+            <div>
+              <h3>Lançamento oficial</h3>
+              <p>Somente o dono da liga registra e valida pontos, insígnias e placares finais de cada duelo.</p>
+            </div>
+          </div>
+          <div class="rule-row">
+            <span class="rule-num">06</span>
+            <div>
+              <h3>Versão do servidor</h3>
+              <p>Cobbleverse 1.8.1 · Minecraft 1.21.1 · Fabric · Cobblemon 1.8.4.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. MODS -->
+    <section id="page-mods" class="page-view" data-page="mods" aria-labelledby="modsTitle">
+      <div class="page-shell">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title" id="modsTitle">Mods</h1>
+            <p class="page-lead">Candidatos extras em avaliação para complementar o servidor. Todos permanecem marcados como "A confirmar" até checagem final.</p>
+          </div>
+        </div>
+        <div class="demo-banner">
+          <span><strong>Verificação pendente:</strong> confirmar compatibilidade com Minecraft 1.21.1 + Fabric e evitar duplicatas com mods já presentes no Cobbleverse 1.8.1 (como Pokenav, Raid Dens, Mega Showdown e PlayerXP).</span>
+        </div>
+        <div class="filter-bar">
+          <div class="tab-group" id="modFilters" role="tablist" aria-label="Filtrar mods por categoria">
+            <button type="button" class="tab-btn active" data-mod-filter="todos" role="tab" aria-selected="true">Todos (10)</button>
+            <button type="button" class="tab-btn" data-mod-filter="Cobblemon e QoL" role="tab" aria-selected="false">Cobblemon e QoL</button>
+            <button type="button" class="tab-btn" data-mod-filter="Armazenamento e Mineração" role="tab" aria-selected="false">Armazenamento e Mineração</button>
+            <button type="button" class="tab-btn" data-mod-filter="Construção" role="tab" aria-selected="false">Construção</button>
+          </div>
+        </div>
+        <div class="mods-grid" id="modsGrid"></div>
+      </div>
+    </section>
+
+    <!-- 7. ENTRAR -->
+    <section id="page-entrar" class="page-view" data-page="entrar" aria-labelledby="entrarTitle">
+      <div class="page-shell">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title" id="entrarTitle">Entrar</h1>
+            <p class="page-lead">Área oficial de acesso ao grupo do WhatsApp da Liga Pokémon da Nego.</p>
+          </div>
+        </div>
+        <div class="join-grid">
+          <div class="opening-panel">
+            <h2 id="joinCardTitle">Grupo oficial no WhatsApp</h2>
+            <p id="joinCardDesc">O link de convite será liberado nesta área antes da abertura da liga. É pelo grupo que a organização confirma horários dos duelos, equipes e avisos da rodada.</p>
+            <div class="join-actions" id="joinActions"></div>
+            <div class="url-preview" id="joinUrlStatus">Status: espaço reservado (link ainda não cadastrado pela organização).</div>
+          </div>
+          <div>
+            <h2 class="section-title">Antes da estreia</h2>
+            <div class="rules-list" style="margin-top:14px;">
+              <div class="rule-row">
+                <span class="rule-num">01</span>
+                <div>
+                  <h3>Confirme sua equipe</h3>
+                  <p>Confira os nomes e cores oficiais em <a href="#equipes" class="text-link">Equipes</a>.</p>
+                </div>
+              </div>
+              <div class="rule-row">
+                <span class="rule-num">02</span>
+                <div>
+                  <h3>Prepare o modpack</h3>
+                  <p>Minecraft 1.21.1, Fabric, Cobbleverse 1.8.1 e Cobblemon 1.8.4. Confira os extras em avaliação em <a href="#mods" class="text-link">Mods</a>.</p>
+                </div>
+              </div>
+              <div class="rule-row">
+                <span class="rule-num">03</span>
+                <div>
+                  <h3>Leia o regulamento</h3>
+                  <p>Veja o sistema provisório de pontos e critérios de desempate em <a href="#regras" class="text-link">Pontos e Regras</a>.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. ADMIN -->
+    <section id="page-admin" class="page-view" data-page="admin" aria-labelledby="adminTitle">
+      <div class="page-shell">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title" id="adminTitle">Admin</h1>
+            <p class="page-lead">Painel de gerenciamento da liga. Etapa 3 funcionando localmente para testes de placar, duelos e configuração.</p>
+          </div>
+        </div>
+        <div id="adminRoot"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span id="footerName">Liga Pokémon da Nego · Cobbleverse 1.8.1 (MC 1.21.1 / Fabric / Cobblemon 1.8.4)</span>
+      <span id="footerStatus">Temporada em breve</span>
+    </div>
+  </footer>
+
+  <div class="toast-bar" id="toastBar" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* 1. CONFIGURAÇÃO ÚNICA E DADOS DE TESTE (Etapa 3: local | Etapa 4: Supabase sem service_role) */
+      const STORAGE_KEY = "liga_nego_v1_demo";
+      const SCHEMA_VERSION = 1;
+
+      const DEFAULT_CONFIG = {
+        nomeEvento: "Liga Pokémon da Nego",
+        nomeCurto: "Liga da Nego",
+        dataInicio: "",
+        whatsappUrl: "",
+        teamCount: 3,
+        mostrarAvisoTeste: false,
+        desempate: ["insignias", "liga", "pokedex"],
+        pontuacao: {
+          pokedexFaixa1Limite: 100,
+          pokedexFaixa1Pts: 1,
+          pokedexFaixa2Limite: 200,
+          pokedexFaixa2Pts: 0.5,
+          pokedexTeto: 150,
+          ginasioPorInsignia: 15,
+          ginasioMaxInsignias: 8,
+          ginasioTeto: 120,
+          ligaConselho: 20,
+          ligaCampeao: 60,
+          dueloVitoria: 15,
+          dueloEmpate: 0,
+          dueloDerrota: 0,
+          dueloTeto: 60
+        }
+      };
+
+      const MODS_CATALOG = [
+        { nome: "Cobblemon Party Extras", categoria: "Cobblemon e QoL", descricao: "Melhora as telas de equipe e resumo com cores por tipo, detalhes de golpes e analisador do time.", url: "https://www.curseforge.com/minecraft/mc-mods/cobblemon-party-extras", status: "A confirmar" },
+        { nome: "Cobblemon: Trainer's Backpack", categoria: "Cobblemon e QoL", descricao: "Integra mochilas com PC portátil, upgrades de cura e caldeirão de acampamento durante a jornada.", url: "https://www.curseforge.com/minecraft/mc-mods/cobblemon-trainers-backpack", status: "A confirmar" },
+        { nome: "Just Enough Items (JEI)", categoria: "Cobblemon e QoL", descricao: "Consulta rápida de receitas, itens e usos direto no inventário.", url: "https://www.curseforge.com/minecraft/mc-mods/jei", status: "A confirmar" },
+        { nome: "AppleSkin", categoria: "Cobblemon e QoL", descricao: "Exibe valores de saturação, fome e recuperação dos alimentos na barra do jogador.", url: "https://www.curseforge.com/minecraft/mc-mods/appleskin", status: "A confirmar" },
+        { nome: "What Are They Up To (Watut)", categoria: "Cobblemon e QoL", descricao: "Mostra visualmente quando outros treinadores estão digitando, abrindo baús ou ausentes.", url: "https://www.curseforge.com/minecraft/mc-mods/what-are-they-up-to", status: "A confirmar" },
+        { nome: "Upgraded Iron Chests", categoria: "Armazenamento e Mineração", descricao: "Adiciona baús aprimoráveis (ferro até netherita) com busca e organização rápida.", url: "https://www.curseforge.com/minecraft/mc-mods/upgraded-iron-chests", status: "A confirmar" },
+        { nome: "Iron Furnaces", categoria: "Armazenamento e Mineração", descricao: "Fornalhas aprimoráveis mais velozes e econômicas para a base da equipe.", url: "https://www.curseforge.com/minecraft/mc-mods/iron-furnaces", status: "A confirmar" },
+        { nome: "Liteminer", categoria: "Armazenamento e Mineração", descricao: "Permite minerar veios inteiros ou derrubar árvores segurando uma tecla.", url: "https://www.curseforge.com/minecraft/mc-mods/liteminer", status: "A confirmar" },
+        { nome: "Macaw's Windows", categoria: "Construção", descricao: "Janelas, vitrais, persianas e cortinas para personalizar bases e arenas.", url: "https://www.curseforge.com/minecraft/mc-mods/macaws-windows", status: "A confirmar" },
+        { nome: "Macaw's Fences and Walls", categoria: "Construção", descricao: "Novas cercas, muros e portões no estilo do Minecraft para demarcar territórios.", url: "https://www.curseforge.com/minecraft/mc-mods/macaws-fences-and-walls", status: "A confirmar" }
+      ];
+
+      function createDemoState() {
+        return {
+          version: SCHEMA_VERSION,
+          config: structuredClone ? structuredClone(DEFAULT_CONFIG) : JSON.parse(JSON.stringify(DEFAULT_CONFIG)),
+          teams: [
+            { id: "A", nome: "Esquadrão Carmesim", cor: "var(--crimson)", corTexto: "var(--crimson-hi)", crest: "crest-crimson", jogadores: ["A definir", "A definir", "A definir", "A definir"], pokedexEspecies: 0, insignias: 0, ligaConselho: false, ligaCampeao: false },
+            { id: "B", nome: "Ordem Safira", cor: "var(--sapphire)", corTexto: "var(--sapphire-hi)", crest: "crest-sapphire", jogadores: ["A definir", "A definir", "A definir", "A definir"], pokedexEspecies: 0, insignias: 0, ligaConselho: false, ligaCampeao: false },
+            { id: "C", nome: "Vanguarda Esmeralda", cor: "var(--emerald)", corTexto: "var(--emerald-hi)", crest: "crest-emerald", jogadores: ["A definir", "A definir", "A definir", "A definir"], pokedexEspecies: 0, insignias: 0, ligaConselho: false, ligaCampeao: false },
+            { id: "D", nome: "Tropa Dourada", cor: "var(--gold)", corTexto: "var(--gold)", crest: "crest-gold", jogadores: ["A definir", "A definir", "A definir", "A definir"], pokedexEspecies: 0, insignias: 0, ligaConselho: false, ligaCampeao: false }
+          ],
+          duels: {
+            "A-B": { dataHora: "", resultado: "pendente", nota: "" },
+            "B-C": { dataHora: "", resultado: "pendente", nota: "" },
+            "A-C": { dataHora: "", resultado: "pendente", nota: "" },
+            "A-D": { dataHora: "", resultado: "pendente", nota: "" },
+            "B-D": { dataHora: "", resultado: "pendente", nota: "" },
+            "C-D": { dataHora: "", resultado: "pendente", nota: "" }
+          }
+        };
+      }
+
+      /* 2. ENGINE DE CÁLCULO (funções puras) */
+      const TIE_LABELS = { insignias: "Insígnias", liga: "Liga Pokémon", pokedex: "Pokédex" };
+      const ROUTES = ["inicio", "equipes", "placar", "duelos", "regras", "mods", "entrar"];
+
+      function escapeHtml(value) {
+        return String(value == null ? "" : value)
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+      }
+
+      function sanitizeUrl(raw) {
+        const trimmed = String(raw || "").trim();
+        if (!trimmed) return "";
+        try {
+          const parsed = new URL(trimmed);
+          if (parsed.protocol === "https:" || parsed.protocol === "http:") return parsed.href;
+        } catch (_) { return ""; }
+        return "";
+      }
+
+      function clampNum(val, min, max, fallback) {
+        const n = Number(val);
+        return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : fallback;
+      }
+
+      function formatPts(n) {
+        return (Math.round(Number(n) * 100) / 100).toLocaleString("pt-BR", { maximumFractionDigits: 2 });
+      }
+
+      function parseLocalDateTime(val) {
+        if (!val || typeof val !== "string") return null;
+        const m = val.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?$/);
+        if (!m) return null;
+        const dt = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]), Number(m[6] || 0));
+        return Number.isNaN(dt.getTime()) ? null : dt.getTime();
+      }
+
+      function formatDateTimePtBR(val) {
+        if (!val || typeof val !== "string") return "Data a definir";
+        const m = val.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+        return m ? `${m[3]}/${m[2]}/${m[1]} às ${m[4]}h${m[5]}` : "Data a definir";
+      }
+
+      function canonicalKey(idA, idB) { return idA < idB ? `${idA}-${idB}` : `${idB}-${idA}`; }
+      function getActiveTeams(appState) { return appState.teams.slice(0, appState.config.teamCount === 4 ? 4 : 3); }
+
+      function generateRoundRobin(teams) {
+        const list = teams.slice();
+        if (list.length % 2 === 1) list.push(null);
+        const n = list.length;
+        const rotating = list.slice(1);
+        const matches = [];
+        for (let r = 0; r < n - 1; r++) {
+          const roundItems = [list[0]].concat(rotating);
+          let byeTeam = null;
+          for (let i = 0; i < n / 2; i++) {
+            const p1 = roundItems[i];
+            const p2 = roundItems[n - 1 - i];
+            if (!p1 || !p2) { byeTeam = p1 || p2; continue; }
+            const first = p1.id < p2.id ? p1 : p2;
+            const second = p1.id < p2.id ? p2 : p1;
+            matches.push({ round: r + 1, key: canonicalKey(first.id, second.id), a: first, b: second, bye: null });
+          }
+          if (byeTeam) matches.filter(m => m.round === r + 1).forEach(m => { m.bye = byeTeam; });
+          rotating.unshift(rotating.pop());
+        }
+        return matches;
+      }
+
+      function calcPokedexPts(species, p) {
+        const n = Math.max(0, Math.floor(Number(species) || 0));
+        const f1 = Math.min(n, p.pokedexFaixa1Limite);
+        const f2 = Math.max(0, Math.min(n, p.pokedexFaixa2Limite) - p.pokedexFaixa1Limite);
+        return Math.min(p.pokedexTeto, f1 * p.pokedexFaixa1Pts + f2 * p.pokedexFaixa2Pts);
+      }
+
+      function calcGymPts(badges, p) {
+        const n = Math.max(0, Math.min(p.ginasioMaxInsignias, Math.floor(Number(badges) || 0)));
+        return Math.min(p.ginasioTeto, n * p.ginasioPorInsignia);
+      }
+
+      function calcLeaguePts(team, p) {
+        let total = 0;
+        if (team.ligaConselho || team.ligaCampeao) total += p.ligaConselho;
+        if (team.ligaCampeao) total += p.ligaCampeao;
+        return total;
+      }
+
+      function calcMaxPoints(p, teamCount) {
+        const base = p.pokedexTeto + p.ginasioTeto + p.ligaConselho + p.ligaCampeao;
+        const duelsPerTeam = Math.max(0, teamCount - 1);
+        return { teorico: base + p.dueloTeto, umTurno: base + Math.min(p.dueloTeto, duelsPerTeam * p.dueloVitoria), duelsPerTeam };
+      }
+
+      function calcDuelStats(teams, duelsMap, p) {
+        const matches = generateRoundRobin(teams);
+        const pts = {};
+        const record = {};
+        teams.forEach(t => { pts[t.id] = 0; record[t.id] = { v: 0, e: 0, d: 0, pendente: 0, cancelado: 0 }; });
+        let pendingCount = 0, finishedCount = 0, canceledCount = 0, drawCount = 0;
+        matches.forEach(m => {
+          const res = (duelsMap[m.key] && duelsMap[m.key].resultado) || "pendente";
+          if (res === "vitoria_a") {
+            pts[m.a.id] += p.dueloVitoria; pts[m.b.id] += p.dueloDerrota;
+            record[m.a.id].v += 1; record[m.b.id].d += 1; finishedCount += 1;
+          } else if (res === "vitoria_b") {
+            pts[m.b.id] += p.dueloVitoria; pts[m.a.id] += p.dueloDerrota;
+            record[m.b.id].v += 1; record[m.a.id].d += 1; finishedCount += 1;
+          } else if (res === "empate") {
+            pts[m.a.id] += p.dueloEmpate; pts[m.b.id] += p.dueloEmpate;
+            record[m.a.id].e += 1; record[m.b.id].e += 1; finishedCount += 1; drawCount += 1;
+          } else if (res === "cancelado") {
+            record[m.a.id].cancelado += 1; record[m.b.id].cancelado += 1; canceledCount += 1;
+          } else {
+            record[m.a.id].pendente += 1; record[m.b.id].pendente += 1; pendingCount += 1;
+          }
+        });
+        teams.forEach(t => { pts[t.id] = Math.min(p.dueloTeto, pts[t.id]); });
+        return { matches, pts, record, pendingCount, finishedCount, canceledCount, drawCount };
+      }
+
+      function computeStandings(appState) {
+        const p = appState.config.pontuacao;
+        const activeTeams = getActiveTeams(appState);
+        const duelStats = calcDuelStats(activeTeams, appState.duels, p);
+        const ranked = activeTeams.map(t => {
+          const pokedex = calcPokedexPts(t.pokedexEspecies, p);
+          const insignias = calcGymPts(t.insignias, p);
+          const liga = calcLeaguePts(t, p);
+          const duelos = duelStats.pts[t.id] || 0;
+          return { team: t, pokedex, insignias, liga, duelos, total: pokedex + insignias + liga + duelos, record: duelStats.record[t.id] };
+        });
+        ranked.sort((x, y) => {
+          if (y.total !== x.total) return y.total - x.total;
+          for (const key of appState.config.desempate) {
+            if (y[key] !== x[key]) return y[key] - x[key];
+          }
+          return x.team.nome.localeCompare(y.team.nome, "pt-BR");
+        });
+        const hasAnyPoints = ranked.some(r => r.total > 0);
+        ranked.forEach((cur, idx) => {
+          cur.pos = hasAnyPoints ? idx + 1 : 0;
+          cur.tieReason = "";
+          if (!hasAnyPoints || cur.total <= 0) return;
+          const prev = ranked[idx - 1];
+          const next = ranked[idx + 1];
+          if (prev && prev.total === cur.total) {
+            const k = appState.config.desempate.find(c => prev[c] !== cur[c]);
+            cur.tieReason = k ? `Desempate: atrás em ${TIE_LABELS[k]}` : "Empate técnico";
+          } else if (next && next.total === cur.total) {
+            const k = appState.config.desempate.find(c => cur[c] !== next[c]);
+            cur.tieReason = k ? `Desempate: vence em ${TIE_LABELS[k]}` : "Empate técnico";
+          }
+        });
+        return { ranked, duelStats, hasAnyPoints, maxPts: calcMaxPoints(p, activeTeams.length) };
+      }
+
+      /* 3. ADAPTADOR DE ARMAZENAMENTO (Etapa 3: localStorage | Etapa 4: Supabase) */
+      const DataStore = {
+        load() {
+          try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) return createDemoState();
+            const parsed = JSON.parse(raw);
+            if (!parsed || parsed.version !== SCHEMA_VERSION || !Array.isArray(parsed.teams)) return createDemoState();
+            const base = createDemoState();
+            const mergedConfig = Object.assign({}, base.config, parsed.config || {});
+            mergedConfig.pontuacao = Object.assign({}, base.config.pontuacao, (parsed.config && parsed.config.pontuacao) || {});
+            mergedConfig.teamCount = mergedConfig.teamCount === 4 ? 4 : 3;
+            mergedConfig.desempate = Array.isArray(mergedConfig.desempate) && mergedConfig.desempate.length ? mergedConfig.desempate : base.config.desempate.slice();
+            const mergedTeams = base.teams.map(defTeam => {
+              const saved = parsed.teams.find(t => t.id === defTeam.id);
+              if (!saved) return defTeam;
+              const players = Array.isArray(saved.jogadores) && saved.jogadores.length === 4 ? saved.jogadores.map(x => String(x || "").trim() || "A definir") : defTeam.jogadores.slice();
+              return {
+                id: defTeam.id, nome: defTeam.nome, cor: defTeam.cor, corTexto: defTeam.corTexto, crest: defTeam.crest,
+                jogadores: players,
+                pokedexEspecies: Math.max(0, Math.floor(Number(saved.pokedexEspecies) || 0)),
+                insignias: clampNum(saved.insignias, 0, mergedConfig.pontuacao.ginasioMaxInsignias, 0),
+                ligaConselho: Boolean(saved.ligaConselho || saved.ligaCampeao),
+                ligaCampeao: Boolean(saved.ligaCampeao)
+              };
+            });
+            return { version: SCHEMA_VERSION, config: mergedConfig, teams: mergedTeams, duels: Object.assign({}, base.duels, parsed.duels || {}) };
+          } catch (_) { return createDemoState(); }
+        },
+        save(nextState) {
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState)); } catch (_) {}
+        },
+        resetDemo() {
+          const fresh = createDemoState();
+          this.save(fresh);
+          return fresh;
+        },
+        resetForLaunch(currentState) {
+          const fresh = createDemoState();
+          fresh.config = JSON.parse(JSON.stringify(currentState.config));
+          fresh.config.mostrarAvisoTeste = false;
+          fresh.teams.forEach(t => { t.pokedexEspecies = 0; t.insignias = 0; t.ligaConselho = false; t.ligaCampeao = false; });
+          Object.keys(fresh.duels).forEach(k => { fresh.duels[k] = { dataHora: "", resultado: "pendente", nota: "" }; });
+          this.save(fresh);
+          return fresh;
+        }
+      };
+
+      /* 4. ESTADO DE INTERFACE E FEEDBACK */
+      let state = DataStore.load();
+      let currentRoute = "inicio";
+      let duelFilter = "todos";
+      let modFilter = "todos";
+      let adminUnlocked = false;
+      let adminTab = "geral";
+      let confirmArmedKey = "";
+      let confirmTimer = null;
+      let toastTimer = null;
+
+      function showToast(msg) {
+        const el = document.getElementById("toastBar");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("show"), 2800);
+      }
+
+      function renderStatusTag(match, entry) {
+        const res = (entry && entry.resultado) || "pendente";
+        if (res === "vitoria_a") return `<span class="status-tag is-win" style="--team-color:${match.a.cor};--team-text:${match.a.corTexto};">Vitória: ${escapeHtml(match.a.nome)}</span>`;
+        if (res === "vitoria_b") return `<span class="status-tag is-win" style="--team-color:${match.b.cor};--team-text:${match.b.corTexto};">Vitória: ${escapeHtml(match.b.nome)}</span>`;
+        if (res === "empate") {
+          const dp = state.config.pontuacao.dueloEmpate;
+          return `<span class="status-tag is-draw">${dp > 0 ? `Empate (${formatPts(dp)} pts)` : "Empate"}</span>`;
+        }
+        if (res === "cancelado") return `<span class="status-tag is-canceled">Cancelado</span>`;
+        return `<span class="status-tag">Pendente</span>`;
+      }
+
+      /* 5. RENDERIZAÇÃO DAS PÁGINAS PÚBLICAS */
+      function renderChrome() {
+        const cfg = state.config;
+        document.getElementById("brandTitle").textContent = cfg.nomeCurto || "Liga da Nego";
+        document.getElementById("footerName").textContent = `${cfg.nomeEvento} · Cobbleverse 1.8.1 (MC 1.21.1 / Fabric / Cobblemon 1.8.4)`;
+        const ts = parseLocalDateTime(cfg.dataInicio);
+        document.getElementById("footerStatus").textContent = !ts ? "Temporada em breve" : (ts > Date.now() ? `Estreia: ${formatDateTimePtBR(cfg.dataInicio)}` : "Temporada em andamento");
+        document.querySelectorAll("[data-demo-banner]").forEach(el => { el.hidden = !cfg.mostrarAvisoTeste; });
+      }
+
+      function renderHeroStatus() {
+        const statusEl = document.getElementById("heroStatus");
+        const openingTitle = document.getElementById("homeOpeningTitle");
+        const ts = parseLocalDateTime(state.config.dataInicio);
+        if (!ts) {
+          statusEl.innerHTML = `<span class="hero-status-label">Estreia</span><span class="hero-status-value">Em breve</span>`;
+          openingTitle.textContent = "Abertura em breve";
+          return;
+        }
+        const diff = ts - Date.now();
+        if (diff <= 0) {
+          statusEl.innerHTML = `<span class="hero-status-label">Temporada</span><span class="hero-status-value">Liga em andamento</span>`;
+          openingTitle.textContent = "Liga em andamento";
+          return;
+        }
+        const d = Math.floor(diff / 86400000);
+        const h = Math.floor((diff / 3600000) % 24);
+        const m = Math.floor((diff / 60000) % 60);
+        const s = Math.floor((diff / 1000) % 60);
+        statusEl.innerHTML = `<span class="hero-status-label">Abertura em</span><span class="cd-inline"><span><strong>${String(d).padStart(2, "0")}</strong>d</span><span><strong>${String(h).padStart(2, "0")}</strong>h</span><span><strong>${String(m).padStart(2, "0")}</strong>m</span><span><strong>${String(s).padStart(2, "0")}</strong>s</span></span>`;
+        openingTitle.textContent = `Abertura em ${formatDateTimePtBR(state.config.dataInicio)}`;
+      }
+
+      function renderHome() {
+        const activeTeams = getActiveTeams(state);
+        const standings = computeStandings(state);
+        const rankById = {};
+        standings.ranked.forEach(r => { rankById[r.team.id] = r; });
+        const nWord = activeTeams.length === 4 ? "Quatro" : "Três";
+        const tWord = activeTeams.length === 4 ? "dezesseis" : "doze";
+        const waUrl = sanitizeUrl(state.config.whatsappUrl);
+        document.getElementById("heroTitle").innerHTML = escapeHtml(state.config.nomeEvento).replace(/(da Nego)$/i, '<span class="accent">$1</span>');
+        document.getElementById("heroCopy").textContent = `${nWord} equipes, ${tWord} treinadores e a noite da final. ${state.config.dataInicio ? "Temporada definida pela organização." : "Estreia em breve."}`;
+        document.getElementById("homeTeamsMeta").textContent = `${activeTeams.length} equipes confirmadas, 4 treinadores por time`;
+        document.getElementById("homeGroupNote").textContent = waUrl ? "Convite oficial ativo e disponível na área do grupo." : "Espaço reservado para o link de convite antes da estreia.";
+        document.getElementById("heroWaFeedback").textContent = "";
+
+        const grid = document.getElementById("homeTeamsGrid");
+        grid.classList.toggle("four", activeTeams.length === 4);
+        grid.innerHTML = activeTeams.map(t => {
+          const ptsLabel = standings.hasAnyPoints ? ` · ${formatPts(rankById[t.id].total)} pts` : "";
+          return `<article class="team-slot" style="--team-color:${t.cor};"><svg class="team-emblem" aria-hidden="true"><use href="#${t.crest}"></use></svg><div class="team-info"><h3 class="team-name">${escapeHtml(t.nome)}</h3><div class="team-roster"><span class="roster-slots" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>4 treinadores${ptsLabel}</span></div></div></article>`;
+        }).join("");
+
+        document.getElementById("homeFixturesList").innerHTML = standings.duelStats.matches.slice(0, 6).map(m => {
+          const entry = state.duels[m.key] || {};
+          return `<div class="fixture-row"><div class="fixture-pair"><span class="fixture-team"><svg class="mini-crest" aria-hidden="true"><use href="#${m.a.crest}"></use></svg>${escapeHtml(m.a.nome)}</span><span class="fixture-vs">×</span><span class="fixture-team"><svg class="mini-crest" aria-hidden="true"><use href="#${m.b.crest}"></use></svg>${escapeHtml(m.b.nome)}</span></div><div class="fixture-meta"><span class="fixture-date">${escapeHtml(formatDateTimePtBR(entry.dataHora))}</span>${renderStatusTag(m, entry)}</div></div>`;
+        }).join("");
+        renderHeroStatus();
+      }
+
+      function renderEquipes() {
+        const { ranked, hasAnyPoints } = computeStandings(state);
+        document.getElementById("equipesLead").textContent = `${ranked.length} equipes de 4 treinadores, sem restrição de tipo Pokémon. Os números abaixo refletem o placar e os duelos em tempo real.`;
+        document.getElementById("teamsDetailList").innerHTML = ranked.map(item => {
+          const t = item.team;
+          const rankLabel = hasAnyPoints ? `${item.pos}º lugar` : "Aguardando estreia";
+          const leagueTag = t.ligaCampeao ? "Campeão" : (t.ligaConselho ? "Elite Four" : "—");
+          return `<article class="team-panel" style="--team-color:${t.cor};"><div class="team-panel-top"><div class="team-panel-id"><svg class="team-emblem" aria-hidden="true"><use href="#${t.crest}"></use></svg><div><h2 class="team-name">${escapeHtml(t.nome)}</h2><span class="roster-tag">4 treinadores · ${item.record.v}V ${item.record.e}E ${item.record.d}D</span></div></div><span class="team-panel-rank ${item.pos === 1 ? "is-leader" : ""}">${rankLabel}</span></div><ul class="roster-list">${t.jogadores.map((nome, idx) => `<li><span><span class="roster-idx">0${idx + 1}</span><span class="roster-name">${escapeHtml(nome)}</span></span><span class="roster-tag">Treinador</span></li>`).join("")}</ul><div class="team-stats-strip"><div class="stat-mini"><span>Pokédex</span><strong>${formatPts(item.pokedex)}</strong></div><div class="stat-mini"><span>Insígnias</span><strong>${formatPts(item.insignias)}</strong></div><div class="stat-mini"><span>Liga</span><strong>${formatPts(item.liga)}</strong></div><div class="stat-mini"><span>Duelos</span><strong>${formatPts(item.duelos)}</strong></div><div class="stat-mini is-total"><span>Total</span><strong>${formatPts(item.total)}</strong></div></div><div class="roster-tag">Situação na Liga: ${leagueTag} · ${t.pokedexEspecies} espécies · ${t.insignias}/${state.config.pontuacao.ginasioMaxInsignias} insígnias</div></article>`;
+        }).join("");
+      }
+
+      function renderPlacar() {
+        const { ranked, hasAnyPoints, maxPts } = computeStandings(state);
+        const maxRef = Math.max(maxPts.umTurno, ...ranked.map(r => r.total), 1);
+        const tieOrder = state.config.desempate.map(k => TIE_LABELS[k] || k).join(" → ");
+        document.getElementById("scoreboardBody").innerHTML = ranked.map(item => {
+          const t = item.team;
+          const isLeader = hasAnyPoints && item.pos === 1;
+          const leagueText = t.ligaCampeao ? "Elite Four + Campeão" : (t.ligaConselho ? "Elite Four" : "—");
+          return `<tr><td><span class="td-pos ${isLeader ? "is-leader" : ""}">${hasAnyPoints ? `${item.pos}º` : "—"}</span></td><td><span class="td-team"><svg class="mini-crest" aria-hidden="true"><use href="#${t.crest}"></use></svg><span style="color:${t.corTexto};">${escapeHtml(t.nome)}</span></span>${item.tieReason ? `<span class="tie-note">${escapeHtml(item.tieReason)}</span>` : ""}</td><td>${formatPts(item.pokedex)}<span class="td-sub">${t.pokedexEspecies} esp.</span></td><td>${formatPts(item.insignias)}<span class="td-sub">${t.insignias}/${state.config.pontuacao.ginasioMaxInsignias}</span></td><td>${formatPts(item.liga)}<span class="td-sub">${leagueText}</span></td><td>${formatPts(item.duelos)}<span class="td-sub">${item.record.v}V · ${item.record.e}E · ${item.record.d}D</span></td><td><span class="td-total ${isLeader ? "is-leader" : ""}">${formatPts(item.total)}</span></td></tr>`;
+        }).join("");
+        document.getElementById("scoreboardTieStrip").innerHTML = `<strong>Critério de desempate:</strong> <span>${escapeHtml(tieOrder)} → Ordem alfabética</span>`;
+        document.getElementById("raceBars").innerHTML = `<div class="section-head" style="margin-bottom:8px;"><h2 class="section-title" style="font-size:var(--t-sub);">Corrida pelo topo</h2><p class="section-meta">Referência do turno: ${formatPts(maxPts.umTurno)} pts (${ranked.length} equipes) · Teto teórico: ${formatPts(maxPts.teorico)} pts</p></div>` + ranked.map(item => {
+          const pct = Math.min(100, Math.round((item.total / maxRef) * 100));
+          return `<div class="race-row" style="--team-color:${item.team.cor};"><div class="race-head"><strong style="color:${item.team.corTexto};">${escapeHtml(item.team.nome)}</strong><span>${formatPts(item.total)} pts (${pct}%)</span></div><div class="race-track"><div class="race-fill" style="width:${pct}%;"></div></div></div>`;
+        }).join("");
+      }
+
+      function renderDuels() {
+        const { duelStats } = computeStandings(state);
+        const allMatches = duelStats.matches;
+        document.getElementById("duelsSummary").textContent = `${allMatches.length} duelos no total · ${duelStats.finishedCount} finalizados (${duelStats.drawCount} empate) · ${duelStats.pendingCount} pendentes${duelStats.canceledCount ? ` · ${duelStats.canceledCount} cancelados` : ""}`;
+        const filtered = allMatches.filter(m => {
+          const res = (state.duels[m.key] && state.duels[m.key].resultado) || "pendente";
+          return duelFilter === "pendentes" ? res === "pendente" : (duelFilter === "finalizados" ? res !== "pendente" : true);
+        });
+        const listEl = document.getElementById("duelsList");
+        if (!filtered.length) {
+          listEl.innerHTML = `<div class="opening-panel"><p style="margin:0;">Nenhum duelo encontrado neste filtro.</p></div>`;
+          return;
+        }
+        const roundsMap = new Map();
+        filtered.forEach(m => { if (!roundsMap.has(m.round)) roundsMap.set(m.round, []); roundsMap.get(m.round).push(m); });
+        listEl.innerHTML = Array.from(roundsMap.entries()).map(([roundNum, matches]) => {
+          const byeTeam = matches[0].bye;
+          return `<div class="round-block"><div class="round-head"><h2 class="round-title">Rodada ${roundNum}</h2><span class="section-meta">${byeTeam ? `Folga: ${escapeHtml(byeTeam.nome)}` : "Confrontos simultâneos"}</span></div><div class="fixtures-list" style="margin-top:0;border-top:0;">${matches.map(m => {
+            const entry = state.duels[m.key] || {};
+            return `<div class="fixture-row"><div><div class="fixture-pair"><span class="fixture-team"><svg class="mini-crest" aria-hidden="true"><use href="#${m.a.crest}"></use></svg>${escapeHtml(m.a.nome)}</span><span class="fixture-vs">×</span><span class="fixture-team"><svg class="mini-crest" aria-hidden="true"><use href="#${m.b.crest}"></use></svg>${escapeHtml(m.b.nome)}</span></div>${entry.nota ? `<div class="duel-note">${escapeHtml(entry.nota)}</div>` : ""}</div><div class="fixture-meta"><span class="fixture-date">${escapeHtml(formatDateTimePtBR(entry.dataHora))}</span>${renderStatusTag(m, entry)}</div></div>`;
+          }).join("")}</div></div>`;
+        }).join("");
+      }
+
+      function renderRegras() {
+        const p = state.config.pontuacao;
+        const activeCount = state.config.teamCount === 4 ? 4 : 3;
+        const maxPts = calcMaxPoints(p, activeCount);
+        const otherCount = activeCount === 3 ? 4 : 3;
+        const otherTurn = calcMaxPoints(p, otherCount);
+        const rows = [
+          { cat: "Pokédex", regra: `${formatPts(p.pokedexFaixa1Pts)} pt até ${p.pokedexFaixa1Limite} espécies; ${formatPts(p.pokedexFaixa2Pts)} pt de ${p.pokedexFaixa1Limite + 1} a ${p.pokedexFaixa2Limite}`, teto: p.pokedexTeto },
+          { cat: "Ginásios", regra: `${formatPts(p.ginasioPorInsignia)} pts por insígnia (máx. ${p.ginasioMaxInsignias}, 1x por equipe)`, teto: p.ginasioTeto },
+          { cat: "Liga: Elite Four", regra: "Chegar ao Conselho dos Quatro", teto: p.ligaConselho },
+          { cat: "Liga: Campeão", regra: "Derrotar o Campeão da Liga (soma-se ao Conselho)", teto: p.ligaCampeao },
+          { cat: "Duelo X1", regra: `Vitória ${formatPts(p.dueloVitoria)} pts; empate ${formatPts(p.dueloEmpate)} pts; derrota ${formatPts(p.dueloDerrota)} pts`, teto: p.dueloTeto }
+        ];
+        document.getElementById("pointsTableBody").innerHTML = rows.map(r => {
+          const pct = Math.round((r.teto / Math.max(maxPts.teorico, 1)) * 100);
+          return `<tr><td><strong>${r.cat}</strong></td><td>${escapeHtml(r.regra)}</td><td><strong>${formatPts(r.teto)} pts</strong></td><td><span>${pct}%</span><div class="weight-track"><div class="weight-fill" style="width:${pct}%;"></div></div></td></tr>`;
+        }).join("") + `<tr><td colspan="2"><strong>Máximo teórico</strong><span class="td-sub">Em 1 turno: ${formatPts(maxPts.umTurno)} pts (${activeCount} equipes) · ${formatPts(otherTurn.umTurno)} pts (${otherCount} equipes)</span></td><td colspan="2"><strong style="color:var(--gold);font-family:var(--font-display);font-size:1.35rem;">${formatPts(maxPts.teorico)} pontos</strong></td></tr>`;
+        document.getElementById("rulesTieStrip").innerHTML = `<strong>Ordem de desempate:</strong> <span>${escapeHtml(state.config.desempate.map(k => TIE_LABELS[k] || k).join(" → "))} → Ordem alfabética</span>`;
+      }
+
+      function renderMods() {
+        const list = MODS_CATALOG.filter(m => modFilter === "todos" || m.categoria === modFilter);
+        document.getElementById("modsGrid").innerHTML = list.map(m => `<article class="mod-card"><div class="mod-top"><div><div class="mod-cat">${escapeHtml(m.categoria)}</div><h2 class="mod-name">${escapeHtml(m.nome)}</h2></div><span class="status-tag is-confirm">${escapeHtml(m.status)}</span></div><p class="mod-desc">${escapeHtml(m.descricao)}</p><div class="mod-foot"><span>MC 1.21.1 · Fabric</span><a class="mod-link" href="${sanitizeUrl(m.url)}" target="_blank" rel="noopener noreferrer">Ver no CurseForge<svg width="14" height="14" aria-hidden="true"><use href="#icon-ext"></use></svg></a></div></article>`).join("");
+      }
+
+      function renderEntrar() {
+        const waUrl = sanitizeUrl(state.config.whatsappUrl);
+        const actions = document.getElementById("joinActions");
+        const status = document.getElementById("joinUrlStatus");
+        if (waUrl) {
+          actions.innerHTML = `<a href="${escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer" class="cta-btn">Abrir grupo no WhatsApp</a><button type="button" class="btn-ghost" id="copyWaBtn">Copiar link</button>`;
+          status.textContent = `Convite ativo: ${waUrl}`;
+          document.getElementById("copyWaBtn").addEventListener("click", () => {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(waUrl).then(() => showToast("Link do WhatsApp copiado."), () => showToast("Não foi possível copiar automaticamente."));
+            } else showToast("Copie o link exibido acima.");
+          });
+        } else {
+          actions.innerHTML = `<button type="button" class="cta-btn is-reserved" disabled>Link disponível em breve</button><a href="#inicio" class="btn-ghost">Voltar ao início</a>`;
+          status.textContent = "Status: espaço reservado (link ainda não cadastrado pela organização).";
+        }
+      }
+
+      function renderAdmin() {
+        const root = document.getElementById("adminRoot");
+        if (!adminUnlocked) {
+          root.innerHTML = `<div class="admin-gate"><h2>Acesso do administrador</h2><p>Na <strong>Etapa 3 (dados de teste)</strong>, o painel funciona em modo demonstração local com dados salvos apenas neste navegador.</p><p>Na <strong>Etapa 4</strong>, este login será ligado ao Supabase Auth com políticas RLS (leitura pública e escrita exclusiva do dono, sem expor <code>service_role</code> no site).</p><div class="form-grid" style="margin-bottom:18px;"><div class="field"><label for="gateEmail">E-mail do admin</label><input id="gateEmail" type="email" placeholder="Ativado na Etapa 4 (Supabase)" disabled /></div><div class="field"><label for="gatePass">Senha</label><input id="gatePass" type="password" placeholder="Ativado na Etapa 4 (Supabase)" disabled /></div></div><button type="button" class="cta-btn" id="enterDemoAdminBtn">Entrar no painel de teste</button></div>`;
+          document.getElementById("enterDemoAdminBtn").addEventListener("click", () => {
+            adminUnlocked = true;
+            renderAdmin();
+            showToast("Painel de teste aberto (armazenamento local).");
+          });
+          return;
+        }
+
+        const cfg = state.config;
+        const p = cfg.pontuacao;
+        const activeTeams = getActiveTeams(state);
+        const { duelStats, maxPts } = computeStandings(state);
+
+        let tabBody = "";
+        if (adminTab === "geral") {
+          tabBody = `<div class="admin-panel-box"><div class="form-grid"><div class="field"><label for="admNomeEvento">Nome do evento</label><input id="admNomeEvento" type="text" value="${escapeHtml(cfg.nomeEvento)}" maxlength="60" /></div><div class="field"><label for="admDataInicio">Data e hora de início</label><input id="admDataInicio" type="datetime-local" value="${escapeHtml(cfg.dataInicio)}" /><span class="hint">Deixe vazio para exibir "Em breve".</span></div><div class="field"><label for="admWhatsappUrl">Link do grupo do WhatsApp</label><input id="admWhatsappUrl" type="url" value="${escapeHtml(cfg.whatsappUrl)}" placeholder="https://chat.whatsapp.com/..." /><span class="hint">Apenas links https:// ou http:// são ativados.</span></div><div class="field"><label for="admTeamCount">Número de equipes</label><select id="admTeamCount"><option value="3" ${cfg.teamCount === 3 ? "selected" : ""}>3 equipes (3 duelos)</option><option value="4" ${cfg.teamCount === 4 ? "selected" : ""}>4 equipes (6 duelos)</option></select></div></div><div style="margin-top:18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;"><label class="check-row"><input id="admAvisoTeste" type="checkbox" ${cfg.mostrarAvisoTeste ? "checked" : ""} />Exibir faixa de aviso "Dados de teste" nas páginas</label><button type="button" class="btn-ghost" id="admClearDateBtn">Limpar data ("Em breve")</button></div></div>`;
+        } else if (adminTab === "pontuacao") {
+          tabBody = `<div class="admin-panel-box"><div class="preset-row"><button type="button" class="btn-ghost" data-preset="padrao">Padrão (Duelo 15 / Liga 20+60)</button><button type="button" class="btn-ghost" data-preset="duelo20">Duelo 20 pts</button><button type="button" class="btn-ghost" data-preset="liga1040">Liga reduzida (10+40)</button></div><div class="form-grid"><div class="field"><label for="admDueloVit">Duelo X1 — Vitória</label><input id="admDueloVit" type="number" min="0" max="200" step="1" data-score-key="dueloVitoria" value="${p.dueloVitoria}" /></div><div class="field"><label for="admDueloEmp">Duelo X1 — Empate</label><input id="admDueloEmp" type="number" min="0" max="200" step="1" data-score-key="dueloEmpate" value="${p.dueloEmpate}" /></div><div class="field"><label for="admDueloTeto">Duelo X1 — Teto</label><input id="admDueloTeto" type="number" min="0" max="400" step="5" data-score-key="dueloTeto" value="${p.dueloTeto}" /></div><div class="field"><label for="admLigaConselho">Liga — Elite Four</label><input id="admLigaConselho" type="number" min="0" max="200" step="5" data-score-key="ligaConselho" value="${p.ligaConselho}" /></div><div class="field"><label for="admLigaCampeao">Liga — Campeão</label><input id="admLigaCampeao" type="number" min="0" max="300" step="5" data-score-key="ligaCampeao" value="${p.ligaCampeao}" /></div><div class="field"><label for="admInsPts">Insígnia — pontos cada</label><input id="admInsPts" type="number" min="0" max="100" step="1" data-score-key="ginasioPorInsignia" value="${p.ginasioPorInsignia}" /></div><div class="field"><label for="admInsTeto">Ginásios — Teto</label><input id="admInsTeto" type="number" min="0" max="400" step="5" data-score-key="ginasioTeto" value="${p.ginasioTeto}" /></div><div class="field"><label for="admDexTeto">Pokédex — Teto</label><input id="admDexTeto" type="number" min="0" max="400" step="5" data-score-key="pokedexTeto" value="${p.pokedexTeto}" /></div></div><div class="tie-strip" id="admMaxSummary" style="margin-top:20px;"><strong>Máximo teórico:</strong> <span>${formatPts(maxPts.teorico)} pts</span> · <strong>Em 1 turno (${activeTeams.length} equipes):</strong> <span>${formatPts(maxPts.umTurno)} pts</span></div></div>`;
+        } else if (adminTab === "equipes") {
+          tabBody = `<div class="admin-panel-box">${activeTeams.map(t => {
+            const dexPts = calcPokedexPts(t.pokedexEspecies, p);
+            const gymPts = calcGymPts(t.insignias, p);
+            const leaguePts = calcLeaguePts(t, p);
+            const duelPts = duelStats.pts[t.id] || 0;
+            const total = dexPts + gymPts + leaguePts + duelPts;
+            return `<div class="admin-team-card" style="--team-color:${t.cor};" data-team-card="${t.id}"><div class="admin-team-head"><span class="td-team"><svg class="mini-crest" aria-hidden="true"><use href="#${t.crest}"></use></svg><strong style="color:${t.corTexto};font-size:1.1rem;">${escapeHtml(t.nome)}</strong></span><span class="admin-team-total" id="admTotal-${t.id}">${formatPts(total)} pts</span></div><div class="form-grid"><div class="field"><label for="admDex-${t.id}">Pokédex (espécies)</label><input id="admDex-${t.id}" type="number" min="0" max="1025" step="1" data-team-field="pokedexEspecies" data-team-id="${t.id}" value="${t.pokedexEspecies}" /><span class="hint" id="admDexHint-${t.id}">Equivale a ${formatPts(dexPts)} pts</span></div><div class="field"><label for="admGym-${t.id}">Insígnias (0 a ${p.ginasioMaxInsignias})</label><input id="admGym-${t.id}" type="number" min="0" max="${p.ginasioMaxInsignias}" step="1" data-team-field="insignias" data-team-id="${t.id}" value="${t.insignias}" /><span class="hint" id="admGymHint-${t.id}">Equivale a ${formatPts(gymPts)} pts</span></div><div class="field"><label>Liga Pokémon</label><label class="check-row"><input type="checkbox" data-team-check="ligaConselho" data-team-id="${t.id}" ${t.ligaConselho || t.ligaCampeao ? "checked" : ""} /> Elite Four (${formatPts(p.ligaConselho)} pts)</label><label class="check-row"><input type="checkbox" data-team-check="ligaCampeao" data-team-id="${t.id}" ${t.ligaCampeao ? "checked" : ""} /> Campeão (+${formatPts(p.ligaCampeao)} pts)</label></div><div class="field"><label>Duelos X1 (automático)</label><div class="url-preview" style="margin-top:0;" id="admDuelHint-${t.id}">${formatPts(duelPts)} pts · edite na aba Duelos</div></div></div><div class="form-grid" style="margin-top:14px;">${t.jogadores.map((j, idx) => `<div class="field"><label for="admPlayer-${t.id}-${idx}">Treinador 0${idx + 1}</label><input id="admPlayer-${t.id}-${idx}" type="text" maxlength="32" data-team-player="${idx}" data-team-id="${t.id}" value="${escapeHtml(j)}" /></div>`).join("")}</div></div>`;
+          }).join("")}<div class="tie-strip" id="admMiniRanking"></div></div>`;
+        } else if (adminTab === "duelos") {
+          tabBody = `<div class="admin-panel-box"><p class="section-meta" style="margin-bottom:14px;">${duelStats.matches.length} duelos gerados (${activeTeams.length} equipes). Alterar data/hora ou resultado atualiza Placar, Equipes e Início imediatamente.</p>${duelStats.matches.map(m => {
+            const entry = state.duels[m.key] || { dataHora: "", resultado: "pendente", nota: "" };
+            return `<div class="admin-duel-row" data-duel-row="${m.key}"><div><span class="mod-cat">Rodada ${m.round}</span><div class="admin-duel-pair"><span style="color:${m.a.corTexto};">${escapeHtml(m.a.nome)}</span><span class="fixture-vs">×</span><span style="color:${m.b.corTexto};">${escapeHtml(m.b.nome)}</span></div></div><div class="field"><label for="admDate-${m.key}">Data e hora</label><input id="admDate-${m.key}" type="datetime-local" data-duel-field="dataHora" data-duel-key="${m.key}" value="${escapeHtml(entry.dataHora || "")}" /></div><div class="field"><label for="admRes-${m.key}">Resultado</label><select id="admRes-${m.key}" data-duel-field="resultado" data-duel-key="${m.key}"><option value="pendente" ${entry.resultado === "pendente" ? "selected" : ""}>Pendente</option><option value="vitoria_a" ${entry.resultado === "vitoria_a" ? "selected" : ""}>Vitória: ${escapeHtml(m.a.nome)}</option><option value="vitoria_b" ${entry.resultado === "vitoria_b" ? "selected" : ""}>Vitória: ${escapeHtml(m.b.nome)}</option><option value="empate" ${entry.resultado === "empate" ? "selected" : ""}>Empate (${formatPts(p.dueloEmpate)} pts)</option><option value="cancelado" ${entry.resultado === "cancelado" ? "selected" : ""}>Cancelado</option></select></div><div class="field"><label for="admNota-${m.key}">Observação</label><input id="admNota-${m.key}" type="text" maxlength="60" placeholder="Ex.: Arena Central" data-duel-field="nota" data-duel-key="${m.key}" value="${escapeHtml(entry.nota || "")}" /></div></div>`;
+          }).join("")}</div>`;
+        }
+
+        root.innerHTML = `<div class="admin-toolbar"><span class="section-meta"><strong style="color:var(--ink);">Sessão de teste ativa</strong> · salvo localmente neste navegador</span><div class="admin-toolbar-actions"><button type="button" class="btn-ghost ${confirmArmedKey === "demo" ? "btn-danger confirming" : ""}" id="admRestoreDemoBtn">${confirmArmedKey === "demo" ? "Confirmar restauração" : "Restaurar dados de teste"}</button><button type="button" class="btn-ghost btn-danger ${confirmArmedKey === "launch" ? "confirming" : ""}" id="admZeroLaunchBtn">${confirmArmedKey === "launch" ? "Confirmar zerar placar" : "Zerar placar (início real)"}</button><button type="button" class="btn-ghost" id="admLogoutBtn">Sair do painel</button></div></div><div class="tab-group" role="tablist" aria-label="Abas do painel admin"><button type="button" class="tab-btn ${adminTab === "geral" ? "active" : ""}" data-admin-tab="geral" role="tab" aria-selected="${adminTab === "geral"}">Geral e Evento</button><button type="button" class="tab-btn ${adminTab === "pontuacao" ? "active" : ""}" data-admin-tab="pontuacao" role="tab" aria-selected="${adminTab === "pontuacao"}">Pontuação</button><button type="button" class="tab-btn ${adminTab === "equipes" ? "active" : ""}" data-admin-tab="equipes" role="tab" aria-selected="${adminTab === "equipes"}">Equipes e Pontos</button><button type="button" class="tab-btn ${adminTab === "duelos" ? "active" : ""}" data-admin-tab="duelos" role="tab" aria-selected="${adminTab === "duelos"}">Duelos (${duelStats.matches.length})</button></div>${tabBody}`;
+
+        bindAdminEvents();
+        if (adminTab === "equipes") updateAdminMiniRanking();
+      }
+
+      function updateAdminMiniRanking() {
+        const el = document.getElementById("admMiniRanking");
+        if (!el) return;
+        const { ranked, hasAnyPoints } = computeStandings(state);
+        if (!hasAnyPoints) {
+          el.innerHTML = `<strong>Prévia do placar:</strong> <span>Todas as equipes estão com 0 pts (aguardando início).</span>`;
+          return;
+        }
+        el.innerHTML = `<strong>Prévia ao vivo:</strong> ` + ranked.map(r => `<span><strong style="color:${r.team.corTexto};">${r.pos}º ${escapeHtml(r.team.nome)}</strong> (${formatPts(r.total)} pts)</span>`).join(" · ");
+      }
+
+      function updateAdminTeamHints(teamId) {
+        const t = state.teams.find(x => x.id === teamId);
+        if (!t) return;
+        const p = state.config.pontuacao;
+        const { duelStats } = computeStandings(state);
+        const dexPts = calcPokedexPts(t.pokedexEspecies, p);
+        const gymPts = calcGymPts(t.insignias, p);
+        const leaguePts = calcLeaguePts(t, p);
+        const duelPts = duelStats.pts[t.id] || 0;
+        const dexHint = document.getElementById(`admDexHint-${teamId}`);
+        const gymHint = document.getElementById(`admGymHint-${teamId}`);
+        const totalEl = document.getElementById(`admTotal-${teamId}`);
+        if (dexHint) dexHint.textContent = `Equivale a ${formatPts(dexPts)} pts`;
+        if (gymHint) gymHint.textContent = `Equivale a ${formatPts(gymPts)} pts`;
+        if (totalEl) totalEl.textContent = `${formatPts(dexPts + gymPts + leaguePts + duelPts)} pts`;
+        updateAdminMiniRanking();
+      }
+
+      function armConfirm(key, onConfirmed) {
+        if (confirmArmedKey === key) {
+          clearTimeout(confirmTimer);
+          confirmArmedKey = "";
+          onConfirmed();
+          return;
+        }
+        confirmArmedKey = key;
+        clearTimeout(confirmTimer);
+        confirmTimer = setTimeout(() => {
+          confirmArmedKey = "";
+          if (currentRoute === "admin" && adminUnlocked) renderAdmin();
+        }, 4500);
+        renderAdmin();
+      }
+
+      function bindAdminEvents() {
+        document.querySelectorAll("[data-admin-tab]").forEach(btn => btn.addEventListener("click", () => { adminTab = btn.dataset.adminTab; confirmArmedKey = ""; renderAdmin(); }));
+        document.getElementById("admLogoutBtn").addEventListener("click", () => { adminUnlocked = false; confirmArmedKey = ""; renderAdmin(); showToast("Saiu do painel de teste."); });
+        document.getElementById("admRestoreDemoBtn").addEventListener("click", () => armConfirm("demo", () => { state = DataStore.resetDemo(); renderPublicPages(); renderAdmin(); showToast("Dados de teste restaurados."); }));
+        document.getElementById("admZeroLaunchBtn").addEventListener("click", () => armConfirm("launch", () => { state = DataStore.resetForLaunch(state); renderPublicPages(); renderAdmin(); showToast("Placar zerado para início da liga."); }));
+
+        const admNome = document.getElementById("admNomeEvento");
+        if (admNome) admNome.addEventListener("input", e => { state.config.nomeEvento = e.target.value.trim() || DEFAULT_CONFIG.nomeEvento; DataStore.save(state); renderPublicPages(); });
+        const admData = document.getElementById("admDataInicio");
+        if (admData) admData.addEventListener("change", e => { state.config.dataInicio = e.target.value || ""; DataStore.save(state); renderPublicPages(); showToast(state.config.dataInicio ? "Data de início atualizada." : 'Exibindo "Em breve".'); });
+        const admClearDate = document.getElementById("admClearDateBtn");
+        if (admClearDate) admClearDate.addEventListener("click", () => { state.config.dataInicio = ""; DataStore.save(state); renderPublicPages(); renderAdmin(); showToast('Data limpa. Exibindo "Em breve".'); });
+        const admWa = document.getElementById("admWhatsappUrl");
+        if (admWa) admWa.addEventListener("change", e => {
+          const raw = e.target.value.trim();
+          if (raw && !sanitizeUrl(raw)) { showToast("Use um link completo iniciando com https:// ou http://."); return; }
+          state.config.whatsappUrl = raw ? sanitizeUrl(raw) : "";
+          DataStore.save(state); renderPublicPages();
+          showToast(state.config.whatsappUrl ? "Link do WhatsApp salvo." : "Link do WhatsApp removido.");
+        });
+        const admCount = document.getElementById("admTeamCount");
+        if (admCount) admCount.addEventListener("change", e => { state.config.teamCount = Number(e.target.value) === 4 ? 4 : 3; DataStore.save(state); renderPublicPages(); renderAdmin(); showToast(`Formato atualizado para ${state.config.teamCount} equipes.`); });
+        const admBanner = document.getElementById("admAvisoTeste");
+        if (admBanner) admBanner.addEventListener("change", e => { state.config.mostrarAvisoTeste = e.target.checked; DataStore.save(state); renderChrome(); });
+
+        document.querySelectorAll("[data-preset]").forEach(btn => btn.addEventListener("click", () => {
+          const p = state.config.pontuacao;
+          if (btn.dataset.preset === "padrao") { p.dueloVitoria = 15; p.ligaConselho = 20; p.ligaCampeao = 60; }
+          else if (btn.dataset.preset === "duelo20") { p.dueloVitoria = 20; }
+          else if (btn.dataset.preset === "liga1040") { p.ligaConselho = 10; p.ligaCampeao = 40; }
+          DataStore.save(state); renderPublicPages(); renderAdmin(); showToast("Regra de pontuação atualizada.");
+        }));
+
+        document.querySelectorAll("[data-score-key]").forEach(inp => inp.addEventListener("input", e => {
+          state.config.pontuacao[e.target.dataset.scoreKey] = clampNum(e.target.value, 0, Number(e.target.max) || 400, 0);
+          DataStore.save(state); renderPublicPages();
+          const maxPts = calcMaxPoints(state.config.pontuacao, state.config.teamCount);
+          const sumEl = document.getElementById("admMaxSummary");
+          if (sumEl) sumEl.innerHTML = `<strong>Máximo teórico:</strong> <span>${formatPts(maxPts.teorico)} pts</span> · <strong>Em 1 turno (${state.config.teamCount} equipes):</strong> <span>${formatPts(maxPts.umTurno)} pts</span>`;
+        }));
+
+        document.querySelectorAll("[data-team-field]").forEach(inp => inp.addEventListener("input", e => {
+          const team = state.teams.find(t => t.id === e.target.dataset.teamId);
+          if (!team) return;
+          if (e.target.dataset.teamField === "pokedexEspecies") team.pokedexEspecies = Math.floor(clampNum(e.target.value, 0, 1025, 0));
+          else if (e.target.dataset.teamField === "insignias") team.insignias = Math.floor(clampNum(e.target.value, 0, state.config.pontuacao.ginasioMaxInsignias, 0));
+          DataStore.save(state); renderPublicPages(); updateAdminTeamHints(team.id);
+        }));
+
+        document.querySelectorAll("[data-team-check]").forEach(chk => chk.addEventListener("change", e => {
+          const team = state.teams.find(t => t.id === e.target.dataset.teamId);
+          if (!team) return;
+          if (e.target.dataset.teamCheck === "ligaCampeao") {
+            team.ligaCampeao = e.target.checked;
+            if (team.ligaCampeao) {
+              team.ligaConselho = true;
+              const box = document.querySelector(`[data-team-check="ligaConselho"][data-team-id="${team.id}"]`);
+              if (box) box.checked = true;
+            }
+          } else {
+            team.ligaConselho = e.target.checked;
+            if (!team.ligaConselho && team.ligaCampeao) {
+              team.ligaCampeao = false;
+              const box = document.querySelector(`[data-team-check="ligaCampeao"][data-team-id="${team.id}"]`);
+              if (box) box.checked = false;
+            }
+          }
+          DataStore.save(state); renderPublicPages(); updateAdminTeamHints(team.id);
+        }));
+
+        document.querySelectorAll("[data-team-player]").forEach(inp => inp.addEventListener("input", e => {
+          const team = state.teams.find(t => t.id === e.target.dataset.teamId);
+          if (!team) return;
+          team.jogadores[Number(e.target.dataset.teamPlayer)] = e.target.value;
+          DataStore.save(state); renderPublicPages();
+        }));
+
+        document.querySelectorAll("[data-duel-field]").forEach(ctrl => {
+          ctrl.addEventListener(ctrl.tagName === "INPUT" && ctrl.type === "text" ? "input" : "change", e => {
+            const key = e.target.dataset.duelKey;
+            const field = e.target.dataset.duelField;
+            if (!state.duels[key]) state.duels[key] = { dataHora: "", resultado: "pendente", nota: "" };
+            state.duels[key][field] = e.target.value;
+            DataStore.save(state); renderPublicPages();
+            if (field === "resultado") showToast("Resultado salvo e placar atualizado.");
+          });
+        });
+      }
+
+      function renderPublicPages() {
+        renderChrome(); renderHome(); renderEquipes(); renderPlacar(); renderDuels(); renderRegras(); renderMods(); renderEntrar();
+      }
+
+      /* 6. ROTEAMENTO, MENU E EVENTOS GLOBAIS */
+      const topbar = document.getElementById("topbar");
+      const menuToggle = document.getElementById("menuToggle");
+      const mobileDrawer = document.getElementById("mobileDrawer");
+
+      function setDrawerOpen(open) {
+        mobileDrawer.classList.toggle("open", open);
+        menuToggle.setAttribute("aria-expanded", String(open));
+        menuToggle.textContent = open ? "Fechar" : "Menu";
+      }
+
+      function syncTopbar() {
+        topbar.classList.toggle("solid", currentRoute !== "inicio");
+        topbar.classList.toggle("scrolled", window.scrollY > 24);
+      }
+
+      function goToRoute(route, pushHash) {
+        const target = ROUTES.includes(route) ? route : "inicio";
+        currentRoute = target;
+        document.querySelectorAll(".page-view").forEach(sec => sec.classList.toggle("active", sec.dataset.page === target));
+        document.querySelectorAll("[data-route]").forEach(link => {
+          if (!link.closest("#desktopNav, #mobileDrawer")) return;
+          const active = link.dataset.route === target;
+          link.classList.toggle("active", active);
+          if (active) link.setAttribute("aria-current", "page");
+          else link.removeAttribute("aria-current");
+        });
+        if (target === "admin") renderAdmin();
+        setDrawerOpen(false);
+        syncTopbar();
+        if (pushHash && location.hash !== `#${target}`) history.replaceState(null, "", `#${target}`);
+        window.scrollTo({ top: 0, behavior: "auto" });
+      }
+
+      window.addEventListener("scroll", syncTopbar, { passive: true });
+      window.addEventListener("hashchange", () => goToRoute((location.hash || "").replace(/^#/, "") || "inicio", false));
+      document.addEventListener("keydown", e => { if (e.key === "Escape" && mobileDrawer.classList.contains("open")) setDrawerOpen(false); });
+      menuToggle.addEventListener("click", () => setDrawerOpen(!mobileDrawer.classList.contains("open")));
+      document.querySelectorAll("#desktopNav a, #mobileDrawer a").forEach(a => a.addEventListener("click", e => { e.preventDefault(); goToRoute(a.dataset.route, true); }));
+
+      document.getElementById("heroWaBtn").addEventListener("click", () => {
+        const waUrl = sanitizeUrl(state.config.whatsappUrl);
+        if (waUrl) { window.open(waUrl, "_blank", "noopener,noreferrer"); return; }
+        document.getElementById("heroWaFeedback").innerHTML = 'Espaço reservado: o link do WhatsApp entra aqui antes da estreia. <a href="#entrar">Abrir área do grupo</a>';
+      });
+
+      document.querySelectorAll("#duelFilters [data-duel-filter]").forEach(btn => btn.addEventListener("click", () => {
+        duelFilter = btn.dataset.duelFilter;
+        document.querySelectorAll("#duelFilters [data-duel-filter]").forEach(b => {
+          b.classList.toggle("active", b === btn);
+          b.setAttribute("aria-selected", String(b === btn));
+        });
+        renderDuels();
+      }));
+
+      document.querySelectorAll("#modFilters [data-mod-filter]").forEach(btn => btn.addEventListener("click", () => {
+        modFilter = btn.dataset.modFilter;
+        document.querySelectorAll("#modFilters [data-mod-filter]").forEach(b => {
+          b.classList.toggle("active", b === btn);
+          b.setAttribute("aria-selected", String(b === btn));
+        });
+        renderMods();
+      }));
+
+      const SUPABASE_URL = "https://zgalsbemyataqxvcphur.supabase.co";
+      const SUPABASE_ANON_KEY = "sb_publishable_ixZckKH1rozGsZ3L9WlGlA_B4XrdWB3";
+      const sbClient = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+      async function syncFromSupabase() {
+        if (!sbClient) return;
+        try {
+          const [cfgRes, eqRes, duRes] = await Promise.all([
+            sbClient.from("liga_config").select("*").eq("id", 1).single(),
+            sbClient.from("equipes").select("*").order("ordem"),
+            sbClient.from("duelos").select("*")
+          ]);
+          if (cfgRes.data) {
+            const c = cfgRes.data;
+            state.config.nomeEvento = c.nome_evento || state.config.nomeEvento;
+            state.config.nomeCurto = c.nome_curto || state.config.nomeCurto;
+            state.config.dataInicio = c.data_inicio || "";
+            state.config.whatsappUrl = c.whatsapp_url || "";
+            state.config.teamCount = c.team_count === 4 ? 4 : 3;
+            state.config.mostrarAvisoTeste = Boolean(c.mostrar_aviso_teste);
+            if (Array.isArray(c.desempate)) state.config.desempate = c.desempate;
+            if (c.pontuacao) state.config.pontuacao = Object.assign({}, state.config.pontuacao, c.pontuacao);
+          }
+          if (Array.isArray(eqRes.data) && eqRes.data.length) {
+            state.teams = eqRes.data.map(e => ({
+              id: e.id, nome: e.nome, cor: e.cor, corTexto: e.cor_texto, crest: e.crest,
+              jogadores: Array.isArray(e.jogadores) ? e.jogadores : ["A definir","A definir","A definir","A definir"],
+              pokedexEspecies: e.pokedex_especies || 0,
+              insignias: e.insignias || 0,
+              ligaConselho: Boolean(e.liga_conselho),
+              ligaCampeao: Boolean(e.liga_campeao)
+            }));
+          }
+          if (Array.isArray(duRes.data) && duRes.data.length) {
+            duRes.data.forEach(d => {
+              state.duels[d.match_key] = { dataHora: d.data_hora || "", resultado: d.resultado || "pendente", nota: d.nota || "" };
+            });
+          }
+          renderPublicPages();
+        } catch (_) {}
+      }
+
+      renderPublicPages();
+      goToRoute((location.hash || "").replace(/^#/, "") || "inicio", false);
+      syncFromSupabase();
+      if (sbClient) {
+        sbClient.channel("liga-live")
+          .on("postgres_changes", { event: "*", schema: "public", table: "liga_config" }, syncFromSupabase)
+          .on("postgres_changes", { event: "*", schema: "public", table: "equipes" }, syncFromSupabase)
+          .on("postgres_changes", { event: "*", schema: "public", table: "duelos" }, syncFromSupabase)
+          .subscribe();
+      }
+      setInterval(() => { if (state.config.dataInicio) renderHeroStatus(); }, 1000);
+    })();
+  </script>
+</body>
+</html>

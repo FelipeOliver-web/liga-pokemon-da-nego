@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Liga Pokémon da Nego | Arena Voxel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #dde1dc;
+      --surface: #f1f3ef;
+      --surface-deep: #cfd4ce;
+      --ink: #161a17;
+      --muted: #464e48;
+      --accent: #c73b0a;
+      --accent-hover: #ad3106;
+      --accent-ink: #ffffff;
+      --crimson: #b8251a;
+      --sapphire: #1d4ed8;
+      --emerald: #157a3c;
+      --font-display: "Chakra Petch", system-ui, sans-serif;
+      --font-body: "Space Grotesk", system-ui, sans-serif;
+      --t-head: clamp(1.65rem, 2.8vw, 2.25rem);
+      --t-body: 1rem;
+      --t-small: 0.875rem;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; background: var(--bg); }
+    body {
+      margin: 0;
+      font-family: var(--font-body);
+      font-size: var(--t-body);
+      line-height: 1.5;
+      color: var(--ink);
+      background: radial-gradient(circle at 50% 0%, #e7eae5 0%, var(--bg) 58%);
+      overflow-x: clip;
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    img { display: block; max-width: 100%; }
+    a { color: inherit; }
+
+    /* Hardware Topbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-bottom: 2px solid var(--ink);
+    }
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 clamp(16px, 4vw, 36px);
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(1.2rem, 2vw, 1.45rem);
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+    .brand-pixel {
+      width: 24px;
+      height: 24px;
+      background: var(--accent);
+      border: 2px solid var(--ink);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      padding: 3px;
+      gap: 1px;
+      flex-shrink: 0;
+    }
+    .brand-pixel span { background: transparent; }
+    .brand-pixel .on { background: var(--surface); }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+    .nav-links a {
+      text-decoration: none;
+      font-size: var(--t-small);
+      font-weight: 500;
+      white-space: nowrap;
+      transition: color 160ms var(--ease);
+    }
+    .nav-links a:hover,
+    .nav-links a:focus-visible {
+      color: var(--accent);
+      outline: none;
+    }
+    .menu-toggle {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0 14px;
+      border: 2px solid var(--ink);
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: var(--t-small);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mobile-drawer {
+      display: none;
+      background: var(--surface);
+      border-top: 2px solid var(--ink);
+      padding: 8px clamp(16px, 4vw, 36px) 16px;
+    }
+    .mobile-drawer.open { display: flex; flex-direction: column; }
+    .mobile-drawer a {
+      text-decoration: none;
+      font-weight: 500;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--surface-deep);
+    }
+    .mobile-drawer a:last-child { border-bottom: 0; }
+
+    /* Centered Monumental Hero + Wide Visor Stage */
+    .hero {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: clamp(28px, 4.5vw, 52px) clamp(16px, 4vw, 36px) clamp(40px, 6vw, 72px);
+      text-align: center;
+    }
+    .hero-title {
+      margin: 0 auto;
+      max-width: 16ch;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(2.45rem, 6.2vw, 5.1rem);
+      line-height: 0.94;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+    }
+    .hero-copy {
+      margin: 16px auto 0;
+      max-width: 44ch;
+      font-size: var(--t-body);
+      color: var(--muted);
+    }
+    .hero-actions {
+      margin-top: 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .cta-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 52px;
+      padding: 0 28px;
+      border: 2px solid var(--ink);
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-family: var(--font-body);
+      font-size: var(--t-body);
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 4px 4px 0 var(--ink);
+      transition: transform 150ms var(--ease), box-shadow 150ms var(--ease), background-color 150ms var(--ease);
+    }
+    .cta-btn:hover {
+      background: var(--accent-hover);
+      transform: translate(-1px, -1px);
+      box-shadow: 5px 5px 0 var(--ink);
+    }
+    .cta-btn:active {
+      transform: translate(3px, 3px);
+      box-shadow: 1px 1px 0 var(--ink);
+    }
+    .cta-btn:focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: 4px;
+    }
+    .cta-btn svg { width: 20px; height: 20px; flex-shrink: 0; }
+    .cta-feedback {
+      min-height: 1.3em;
+      margin: 0;
+      font-size: var(--t-small);
+      font-weight: 500;
+      color: var(--accent);
+    }
+
+    /* Wide collectible visor stage */
+    .visor-frame {
+      position: relative;
+      max-width: 1040px;
+      margin: clamp(24px, 3.8vw, 38px) auto 0;
+      border: 2px solid var(--ink);
+      background: #d7dbd6;
+      box-shadow: 8px 8px 0 var(--ink);
+      overflow: hidden;
+    }
+    .visor-frame::before,
+    .visor-frame::after {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      border-color: var(--ink);
+      border-style: solid;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .visor-frame::before { top: 12px; left: 12px; border-width: 2px 0 0 2px; }
+    .visor-frame::after { right: 12px; bottom: 12px; border-width: 0 2px 2px 0; }
+    .visor-img {
+      width: 100%;
+      aspect-ratio: 16 / 8.1;
+      object-fit: cover;
+      object-position: center 48%;
+    }
+
+    /* Interactive segmented team console */
+    .console-section {
+      border-top: 2px solid var(--ink);
+      background: var(--surface);
+    }
+    .console-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: clamp(40px, 6vw, 72px) clamp(16px, 4vw, 36px);
+    }
+    .section-top {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+    .section-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: var(--t-head);
+      line-height: 1.04;
+      letter-spacing: -0.02em;
+    }
+    .section-note {
+      margin: 0;
+      font-size: var(--t-small);
+      color: var(--muted);
+    }
+
+    .tablist {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border: 2px solid var(--ink);
+      background: var(--bg);
+    }
+    .tab-item {
+      appearance: none;
+      border: 0;
+      border-right: 2px solid var(--ink);
+      background: transparent;
+      color: var(--ink);
+      min-height: 54px;
+      padding: 12px 16px;
+      font-family: var(--font-body);
+      font-size: var(--t-body);
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: background-color 160ms var(--ease), color 160ms var(--ease);
+    }
+    .tab-item:last-child { border-right: 0; }
+    .tab-swatch {
+      width: 12px;
+      height: 12px;
+      border: 2px solid var(--ink);
+      background: var(--swatch);
+      flex-shrink: 0;
+    }
+    .tab-item:hover { background: #e5e8e3; }
+    .tab-item[aria-selected="true"] {
+      background: var(--ink);
+      color: var(--surface);
+    }
+    .tab-item[aria-selected="true"] .tab-swatch { border-color: var(--surface); }
+    .tab-item:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; }
+
+    .team-panel {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      border: 2px solid var(--ink);
+      border-top: 0;
+      background: var(--bg);
+      transition: border-color 180ms var(--ease);
+    }
+    .panel-lead {
+      padding: clamp(24px, 4vw, 38px);
+      border-right: 2px solid var(--ink);
+      display: flex;
+      align-items: flex-start;
+      gap: 20px;
+    }
+    .panel-crest {
+      width: 60px;
+      height: 60px;
+      border: 2px solid var(--ink);
+      background: var(--team-active, var(--crimson));
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 4px 4px 0 var(--ink);
+    }
+    .panel-crest svg { width: 32px; height: 32px; }
+    .panel-name {
+      margin: 0;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: var(--t-head);
+      line-height: 1.05;
+    }
+    .panel-desc {
+      margin: 10px 0 0;
+      font-size: var(--t-body);
+      color: var(--muted);
+      max-width: 34ch;
+    }
+    .roster-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-rows: repeat(4, 1fr);
+    }
+    .roster-list li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px clamp(18px, 3vw, 28px);
+      border-bottom: 1px solid var(--ink);
+      font-size: var(--t-body);
+    }
+    .roster-list li:last-child { border-bottom: 0; }
+    .roster-role { font-size: var(--t-small); color: var(--muted); }
+
+    /* Compact format facts strip */
+    .facts-strip {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: clamp(28px, 4.5vw, 44px) clamp(16px, 4vw, 36px);
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px 36px;
+    }
+    .fact h3 {
+      margin: 0 0 4px;
+      font-family: var(--font-body);
+      font-size: var(--t-body);
+      font-weight: 700;
+    }
+    .fact p {
+      margin: 0;
+      font-size: var(--t-small);
+      color: var(--muted);
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: 2px solid var(--ink);
+      background: var(--surface);
+      padding: 20px clamp(16px, 4vw, 36px);
+    }
+    .footer-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: var(--t-small);
+      color: var(--muted);
+    }
+
+    /* Motion */
+    @keyframes settleUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .hero-title { animation: settleUp 0.5s var(--ease) both; }
+    .visor-frame { animation: settleUp 0.6s var(--ease) 0.12s both; }
+
+    /* Responsive */
+    @media (max-width: 860px) {
+      .team-panel { grid-template-columns: 1fr; }
+      .panel-lead { border-right: 0; border-bottom: 2px solid var(--ink); }
+      .facts-strip { grid-template-columns: 1fr; gap: 18px; }
+    }
+    @media (max-width: 680px) {
+      .nav-links { display: none; }
+      .menu-toggle { display: inline-flex; }
+      .topbar-inner { height: 58px; }
+      .hero-title { font-size: clamp(2.2rem, 11vw, 3rem); max-width: 13ch; }
+      .cta-btn { width: 100%; }
+      .visor-frame { box-shadow: 5px 5px 0 var(--ink); }
+      .visor-img { aspect-ratio: 16 / 10; object-position: 46% 50%; }
+      .tablist { grid-template-columns: 1fr; }
+      .tab-item { border-right: 0; border-bottom: 2px solid var(--ink); min-height: 48px; }
+      .tab-item:last-child { border-bottom: 0; }
+      .panel-lead { flex-direction: column; gap: 14px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .hero-title, .visor-frame { animation: none; }
+      *, *::before, *::after { transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#topo" class="brand">
+        <span class="brand-pixel" aria-hidden="true">
+          <span></span><span class="on"></span><span></span>
+          <span class="on"></span><span class="on"></span><span class="on"></span>
+          <span></span><span class="on"></span><span></span>
+        </span>
+        Liga da Nego
+      </a>
+      <nav class="nav-links" aria-label="Navegação principal">
+        <a href="#equipes">Equipes</a>
+        <a href="#formato">Formato</a>
+        <a href="#topo">Grupo</a>
+      </nav>
+      <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="mobileDrawer">
+        Menu
+      </button>
+    </div>
+    <div class="mobile-drawer" id="mobileDrawer">
+      <a href="#equipes">Equipes</a>
+      <a href="#formato">Formato</a>
+      <a href="#topo">Grupo</a>
+    </div>
+  </header>
+
+  <main id="topo">
+    <section class="hero" aria-label="Abertura da Liga Pokémon da Nego">
+      <h1 class="hero-title">A liga em blocos vai começar</h1>
+      <p class="hero-copy">Três equipes de quatro jogadores disputam o título. Estreia em breve.</p>
+      <div class="hero-actions">
+        <button type="button" class="cta-btn" id="waBtn" data-whatsapp-placeholder="true">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.6 14.1c-.2.7-1.4 1.3-2 1.4-.5.1-1.2.1-1.9-.1a17 17 0 0 1-1.7-.6 13.7 13.7 0 0 1-5.2-4.6c-.4-.6-1.2-1.7-1.2-3.2 0-1.5.8-2.3 1-2.6.3-.3.6-.4.8-.4h.6c.2 0 .5 0 .7.5l.9 2.2c.1.2.1.4 0 .6l-.4.5-.3.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.5 1.5.3.1.5.1.7-.1l.8-1c.2-.2.4-.2.6-.1l2.1 1c.3.1.5.2.5.3.1.2.1.8-.1 1.5Z"/>
+          </svg>
+          Entrar no grupo do WhatsApp
+        </button>
+        <p class="cta-feedback" id="waFeedback" role="status" aria-live="polite"></p>
+      </div>
+
+      <figure class="visor-frame">
+        <img
+          class="visor-img"
+          src="assets/mascote-2.jpg"
+          alt="Mascote original em blocos da Liga da Nego: dragão de fogo voxel em tons grafite, cerâmica clara e chifres dourados com núcleo âmbar brilhante."
+        />
+      </figure>
+    </section>
+
+    <section class="console-section" id="equipes" aria-labelledby="equipes-title">
+      <div class="console-inner">
+        <div class="section-top">
+          <h2 class="section-title" id="equipes-title">Selecione uma equipe</h2>
+          <p class="section-note">3 equipes no torneio, 4 jogadores cada</p>
+        </div>
+
+        <div class="tablist" role="tablist" aria-label="Equipes da Liga Pokémon da Nego">
+          <button type="button" class="tab-item" role="tab" aria-selected="true" data-team="carmesim" style="--swatch: var(--crimson);">
+            <span class="tab-swatch" aria-hidden="true"></span>
+            Esquadrão Carmesim
+          </button>
+          <button type="button" class="tab-item" role="tab" aria-selected="false" data-team="safira" style="--swatch: var(--sapphire);">
+            <span class="tab-swatch" aria-hidden="true"></span>
+            Ordem Safira
+          </button>
+          <button type="button" class="tab-item" role="tab" aria-selected="false" data-team="esmeralda" style="--swatch: var(--emerald);">
+            <span class="tab-swatch" aria-hidden="true"></span>
+            Vanguarda Esmeralda
+          </button>
+        </div>
+
+        <div class="team-panel" id="teamPanel" role="tabpanel" style="--team-active: var(--crimson);">
+          <div class="panel-lead">
+            <div class="panel-crest" id="panelCrest" aria-hidden="true">
+              <svg viewBox="0 0 32 32" fill="currentColor">
+                <rect x="13" y="3" width="6" height="6" />
+                <rect x="9" y="9" width="14" height="6" />
+                <rect x="5" y="15" width="22" height="6" />
+                <rect x="9" y="21" width="14" height="6" />
+              </svg>
+            </div>
+            <div>
+              <h3 class="panel-name" id="panelName">Esquadrão Carmesim</h3>
+              <p class="panel-desc" id="panelDesc">Ataque direto e presença forte em cada duelo da temporada.</p>
+            </div>
+          </div>
+          <ul class="roster-list" aria-label="Vagas da equipe">
+            <li><span>Treinador 1</span><span class="roster-role">A definir</span></li>
+            <li><span>Treinador 2</span><span class="roster-role">A definir</span></li>
+            <li><span>Treinador 3</span><span class="roster-role">A definir</span></li>
+            <li><span>Treinador 4</span><span class="roster-role">A definir</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="facts-strip" id="formato" aria-label="Resumo da liga">
+      <div class="fact">
+        <h3>Estreia em breve</h3>
+        <p>A data e o horário oficiais saem primeiro no grupo do WhatsApp.</p>
+      </div>
+      <div class="fact">
+        <h3>Confrontos diretos</h3>
+        <p>Três equipes frente a frente para decidir quem levanta o troféu.</p>
+      </div>
+      <div class="fact">
+        <h3>Placar protegido</h3>
+        <p>Apenas o dono da liga registra pontos e resultados oficiais.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>Liga Pokémon da Nego</span>
+      <span>Início em breve</span>
+    </div>
+  </footer>
+
+  <script>
+    const teams = {
+      carmesim: {
+        name: 'Esquadrão Carmesim',
+        desc: 'Ataque direto e presença forte em cada duelo da temporada.',
+        color: 'var(--crimson)',
+        icon: '<rect x="13" y="3" width="6" height="6"/><rect x="9" y="9" width="14" height="6"/><rect x="5" y="15" width="22" height="6"/><rect x="9" y="21" width="14" height="6"/>'
+      },
+      safira: {
+        name: 'Ordem Safira',
+        desc: 'Leitura fria de partida e disciplina do começo ao fim.',
+        color: 'var(--sapphire)',
+        icon: '<rect x="13" y="4" width="6" height="24"/><rect x="4" y="13" width="24" height="6"/><rect x="9" y="9" width="14" height="14"/>'
+      },
+      esmeralda: {
+        name: 'Vanguarda Esmeralda',
+        desc: 'Consistência de equipe e pressão constante em todas as frentes.',
+        color: 'var(--emerald)',
+        icon: '<rect x="5" y="6" width="22" height="6"/><rect x="8" y="12" width="16" height="6"/><rect x="11" y="18" width="10" height="6"/><rect x="13" y="24" width="6" height="4"/>'
+      }
+    };
+
+    const tabs = document.querySelectorAll('.tab-item');
+    const panel = document.getElementById('teamPanel');
+    const panelCrest = document.getElementById('panelCrest');
+    const panelName = document.getElementById('panelName');
+    const panelDesc = document.getElementById('panelDesc');
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const key = tab.dataset.team;
+        const data = teams[key];
+        if (!data) return;
+        tabs.forEach((t) => t.setAttribute('aria-selected', String(t === tab)));
+        panel.style.setProperty('--team-active', data.color);
+        panelName.textContent = data.name;
+        panelDesc.textContent = data.desc;
+        panelCrest.innerHTML = `<svg viewBox="0 0 32 32" fill="currentColor">${data.icon}</svg>`;
+      });
+    });
+
+    const menuToggle = document.getElementById('menuToggle');
+    const mobileDrawer = document.getElementById('mobileDrawer');
+    menuToggle.addEventListener('click', () => {
+      const open = mobileDrawer.classList.toggle('open');
+      menuToggle.setAttribute('aria-expanded', String(open));
+      menuToggle.textContent = open ? 'Fechar' : 'Menu';
+    });
+    mobileDrawer.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', () => {
+        mobileDrawer.classList.remove('open');
+        menuToggle.setAttribute('aria-expanded', 'false');
+        menuToggle.textContent = 'Menu';
+      });
+    });
+
+    const waBtn = document.getElementById('waBtn');
+    const waFeedback = document.getElementById('waFeedback');
+    waBtn.addEventListener('click', () => {
+      waFeedback.textContent = 'Espaço reservado: o link do WhatsApp entra aqui antes da estreia.';
+    });
+  </script>
+</body>
+</html>

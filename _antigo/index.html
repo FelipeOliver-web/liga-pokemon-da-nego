@@ -1,0 +1,622 @@
+<!--
+================================================================================
+CHECKLIST PRÉ-LANÇAMENTO — CONFIRMAR ANTES DE PUBLICAR
+================================================================================
+1. VERSÃO DO MODPACK: Cobbleverse 1.8.1 (MC 1.21.1 | Fabric | Cobblemon 1.8.1).
+2. MODS CANDIDATOS: Confirmar compatibilidade com MC 1.21.1 + Fabric e evitar
+   duplicatas com mods já inclusos no Cobbleverse (Pokenav, Raid Dens, Mega Showdown, PlayerXP).
+3. DATA DE INÍCIO: Ajustar DATA_INICIO em CONFIG no topo do <script>.
+4. PONTUAÇÃO: Definir Duelo X1 (15 ou 20 pts) e Liga (20/60 ou 10/40).
+================================================================================
+-->
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Liga Pokémon da Nego — Cobbleverse 1.8.1</title>
+  <style>
+    :root {
+      --bg: #0b0e1a;
+      --surface: #13182b;
+      --card: #192038;
+      --border: #2a3458;
+      --red: #e3350d;
+      --yellow: #ffcb05;
+      --blue: #3b4cca;
+      --green: #22c55e;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --radius: 16px;
+      --font-display: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+      --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at 15% 15%, rgba(227, 53, 13, 0.14), transparent 35%),
+                  radial-gradient(circle at 85% 80%, rgba(59, 76, 202, 0.18), transparent 40%),
+                  var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* Navbar */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(11, 14, 26, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 2px solid var(--border);
+    }
+    .nav {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0 20px;
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1.15rem;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .tab-btn:hover { color: var(--yellow); background: rgba(255, 203, 5, 0.08); }
+    .tab-btn.active {
+      color: #111;
+      background: var(--yellow);
+      box-shadow: 0 4px 16px rgba(255, 203, 5, 0.35);
+    }
+
+    /* Pokébola interativa */
+    .pokeball {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      background: linear-gradient(to bottom, var(--red) 0%, var(--red) 46%, #111 46%, #111 54%, #fff 54%, #fff 100%);
+      border: 2.5px solid #111;
+      position: relative;
+      flex-shrink: 0;
+      transition: transform 0.3s ease;
+    }
+    .pokeball::after {
+      content: "";
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 9px; height: 9px;
+      border-radius: 50%;
+      background: #fff;
+      border: 2.5px solid #111;
+    }
+    .pokeball-btn {
+      width: 84px; height: 84px;
+      border-width: 4px;
+      margin: 0 auto 20px;
+      cursor: pointer;
+      animation: floatBall 3s ease-in-out infinite;
+      box-shadow: 0 10px 30px rgba(227, 53, 13, 0.45);
+    }
+    .pokeball-btn::after { width: 24px; height: 24px; border-width: 4px; }
+    .pokeball-btn:hover { transform: scale(1.12) rotate(12deg); }
+
+    @keyframes floatBall {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Pages */
+    main {
+      flex: 1;
+      max-width: 1140px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 32px 20px 60px;
+    }
+    .page { display: none; animation: fadeSlide 0.32s ease forwards; }
+    .page.active { display: block; }
+
+    /* Hero */
+    .hero-box {
+      text-align: center;
+      padding: 48px 24px;
+      background: linear-gradient(145deg, rgba(25, 32, 56, 0.9), rgba(19, 24, 43, 0.95));
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      margin-bottom: 28px;
+    }
+    .pill {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 203, 5, 0.12);
+      border: 1px solid rgba(255, 203, 5, 0.4);
+      color: var(--yellow);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+    .hero-box h1 {
+      font-family: var(--font-display);
+      font-size: clamp(2.1rem, 5vw, 3.5rem);
+      font-weight: 900;
+      margin-bottom: 12px;
+    }
+    .hero-box h1 span { color: var(--yellow); }
+    .hero-box p {
+      max-width: 620px;
+      margin: 0 auto 24px;
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+
+    .countdown {
+      display: inline-flex;
+      gap: 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 12px 22px;
+      border-radius: 14px;
+      margin-bottom: 26px;
+    }
+    .cd-box span { display: block; }
+    .cd-num { font-family: var(--font-mono); font-size: 1.5rem; font-weight: 800; color: var(--yellow); }
+    .cd-lbl { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; }
+
+    .btn-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+    .btn {
+      padding: 12px 22px;
+      border-radius: 12px;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.95rem;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary { background: var(--red); color: #fff; box-shadow: 0 6px 20px rgba(227, 53, 13, 0.4); }
+    .btn-yellow { background: var(--yellow); color: #111; box-shadow: 0 6px 20px rgba(255, 203, 5, 0.3); }
+
+    /* Interactive Pokémon Cards */
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+
+    .poke-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .poke-card:hover {
+      transform: translateY(-6px);
+      border-color: var(--yellow);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45), 0 0 18px rgba(255, 203, 5, 0.15);
+    }
+    .poke-avatar {
+      font-size: 2.3rem;
+      margin-bottom: 10px;
+      display: inline-block;
+      transition: transform 0.25s ease;
+    }
+    .poke-card:hover .poke-avatar { transform: scale(1.18) rotate(-6deg); }
+    .poke-card h3 { font-family: var(--font-display); font-size: 1.1rem; margin-bottom: 6px; }
+    .poke-card p { font-size: 0.9rem; color: var(--muted); }
+    .click-hint {
+      display: inline-block;
+      margin-top: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--yellow);
+    }
+
+    /* Tables & Lists */
+    .table-wrap {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow-x: auto;
+      margin-top: 20px;
+    }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th, td { padding: 13px 16px; border-bottom: 1px solid var(--border); font-size: 0.92rem; }
+    th { background: var(--surface); color: var(--yellow); font-family: var(--font-display); font-size: 0.82rem; text-transform: uppercase; }
+    tr:last-child td { border-bottom: none; }
+
+    .bar-bg { width: 100%; height: 9px; background: var(--bg); border-radius: 999px; overflow: hidden; margin-top: 6px; }
+    .bar-fill { height: 100%; background: var(--yellow); border-radius: 999px; }
+
+    .duel-row {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px 18px; margin-bottom: 10px;
+    }
+    select, input[type="text"] {
+      background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      padding: 8px 12px; border-radius: 8px; font-size: 0.88rem;
+    }
+
+    .check-item {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; background: var(--card); border: 1px solid var(--border);
+      padding: 12px 16px; border-radius: 12px; margin-bottom: 10px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center;
+      z-index: 100; padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface); border: 2px solid var(--yellow);
+      border-radius: 20px; max-width: 440px; width: 100%; padding: 28px;
+      text-align: center; animation: fadeSlide 0.25s ease;
+    }
+    .modal-icon { font-size: 3rem; margin-bottom: 10px; }
+    .modal h3 { font-family: var(--font-display); font-size: 1.35rem; color: var(--yellow); margin-bottom: 10px; }
+    .modal p { color: var(--muted); font-size: 0.95rem; margin-bottom: 20px; }
+
+    footer {
+      text-align: center; padding: 22px; border-top: 1px solid var(--border);
+      color: var(--muted); font-size: 0.84rem;
+    }
+
+    @media (max-width: 900px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 600px) { .grid-4, .grid-2 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="nav">
+      <div class="brand" onclick="goPage('home')">
+        <span class="pokeball" aria-hidden="true"></span>
+        <span id="nav-title">Liga Pokémon da Nego</span>
+      </div>
+      <nav class="nav-tabs" aria-label="Navegação">
+        <button class="tab-btn active" data-page="home">Início</button>
+        <button class="tab-btn" data-page="equipes">Equipes &amp; Placar</button>
+        <button class="tab-btn" data-page="duelos">Duelos</button>
+        <button class="tab-btn" data-page="pontos">Pontos &amp; Regras</button>
+        <button class="tab-btn" data-page="mods">Mods &amp; Aprovação</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- PÁGINA 1: INÍCIO -->
+    <section id="page-home" class="page active">
+      <div class="hero-box">
+        <div class="pokeball pokeball-btn" onclick="openPokeModal('Pokébola da Liga!', '⚡', 'Bem-vindo à Liga Pokémon da Nego! Clique nos cards de Pokémon abaixo para descobrir curiosidades e regras rápidas de cada pilar.')" title="Clique na Pokébola!"></div>
+        <div class="pill" id="version-pill">MC 1.21.1 • Fabric • Cobbleverse 1.8.1 • Cobblemon 1.8.1</div>
+        <h1><span>Liga Pokémon da Nego</span></h1>
+        <p>Onde o sol nasce primeiro no servidor privado ☀️ — navegue pelas abas acima ou clique nos Pokémon abaixo para explorar o torneio.</p>
+
+        <div class="countdown">
+          <div class="cd-box"><span class="cd-num" id="cd-d">00</span><span class="cd-lbl">Dias</span></div>
+          <div class="cd-box"><span class="cd-num" id="cd-h">00</span><span class="cd-lbl">Horas</span></div>
+          <div class="cd-box"><span class="cd-num" id="cd-m">00</span><span class="cd-lbl">Min</span></div>
+          <div class="cd-box"><span class="cd-num" id="cd-s">00</span><span class="cd-lbl">Seg</span></div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-yellow" onclick="goPage('equipes')">Ver Equipes &amp; Placar</button>
+          <button class="btn btn-primary" onclick="goPage('duelos')">Ir para Duelos X1</button>
+        </div>
+      </div>
+
+      <div class="grid-4">
+        <div class="poke-card" onclick="openPokeModal('Mega Charizard X — Pokédex', '🔥', 'Capture e evolua espécies em equipe! Até 100 Pokémon valem 1 pt cada; de 101 a 200 valem 0,5 pt (teto de 150 pts).')">
+          <span class="poke-avatar">🔥</span>
+          <h3>Pokédex</h3>
+          <p>Capture e evolua para somar até 150 pontos.</p>
+          <span class="click-hint">Clique no Pokémon →</span>
+        </div>
+        <div class="poke-card" onclick="openPokeModal('Bulbasaur — Ginásios', '🌿', 'Cada insígnia conquistada vale 15 pontos (contabilizada uma vez por equipe, teto de 120 pts).')">
+          <span class="poke-avatar">🌿</span>
+          <h3>Ginásios</h3>
+          <p>8 insígnias valendo 15 pts cada.</p>
+          <span class="click-hint">Clique no Pokémon →</span>
+        </div>
+        <div class="poke-card" onclick="openPokeModal('Squirtle — Liga Pokémon', '💧', 'Chegar ao Conselho (Elite Four) dá 20 pts e vencer o Campeão garante 60 pts!')">
+          <span class="poke-avatar">💧</span>
+          <h3>Liga Pokémon</h3>
+          <p>Conselho e Campeão decidem o topo.</p>
+          <span class="click-hint">Clique no Pokémon →</span>
+        </div>
+        <div class="poke-card" onclick="openPokeModal('Pikachu — Duelos X1', '⚡', 'Confrontos diretos em round-robin entre todas as equipes participantes.')">
+          <span class="poke-avatar">⚡</span>
+          <h3>Duelos X1</h3>
+          <p>Batalhas organizadas entre equipes.</p>
+          <span class="click-hint">Clique no Pokémon →</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- PÁGINA 2: EQUIPES & PLACAR -->
+    <section id="page-equipes" class="page">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:20px;">
+        <h2>Equipes &amp; Placar Geral</h2>
+        <select id="team-count">
+          <option value="4" selected>4 Equipes (6 duelos)</option>
+          <option value="3">3 Equipes (3 duelos)</option>
+        </select>
+      </div>
+      <div class="grid-4" id="teams-grid"></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Pos</th><th>Equipe</th><th>Pokédex</th><th>Insígnias</th><th>Liga</th><th>Duelos</th><th>Total</th></tr>
+          </thead>
+          <tbody id="scoreboard-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- PÁGINA 3: DUELOS -->
+    <section id="page-duelos" class="page">
+      <h2 style="margin-bottom:8px;">Calendário de Duelos (Round-Robin)</h2>
+      <p style="color:var(--muted); margin-bottom:20px;">Registre o resultado de cada confronto para atualizar o placar automaticamente.</p>
+      <div id="duels-list"></div>
+    </section>
+
+    <!-- PÁGINA 4: PONTOS & REGRAS -->
+    <section id="page-pontos" class="page">
+      <h2 style="margin-bottom:14px;">Sistema de Pontos &amp; Regras</h2>
+      <div style="display:flex; flex-wrap:wrap; gap:16px; background:var(--card); padding:14px 18px; border-radius:12px; border:1px solid var(--border); margin-bottom:18px;">
+        <label style="cursor:pointer;"><input type="checkbox" id="opt-duelo-20" /> Vitória no Duelo X1 valer <strong>20 pts</strong> (em vez de 15)</label>
+        <label style="cursor:pointer;"><input type="checkbox" id="opt-liga-reduzida" /> Liga reduzida: Conselho <strong>10</strong> / Campeão <strong>40</strong></label>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Categoria</th><th>Regra</th><th>Teto</th><th>Peso</th></tr></thead>
+          <tbody id="points-table-body"></tbody>
+        </table>
+      </div>
+      <div class="poke-card" style="margin-top:20px; cursor:default;">
+        <h3>Regras Básicas</h3>
+        <p style="margin-top:8px;">🚫 <strong>Sem Grief:</strong> Respeite as bases e territórios. &nbsp;|&nbsp; ⚖️ <strong>Trocas Justas:</strong> Sempre combinadas. &nbsp;|&nbsp; 📈 <strong>Level Cap:</strong> Respeitar o limite da semana.</p>
+      </div>
+    </section>
+
+    <!-- PÁGINA 5: MODS & APROVAÇÃO -->
+    <section id="page-mods" class="page">
+      <h2 style="margin-bottom:14px;">Mods Candidatos &amp; Aprovação</h2>
+      <p style="color:var(--yellow); margin-bottom:16px; font-size:0.9rem;">⚠️ Confirmar compatibilidade com MC 1.21.1 + Fabric e verificar se já não está no Cobbleverse 1.8.1 (Pokenav, Raid Dens, Mega Showdown, PlayerXP).</p>
+      <div class="grid-2" style="margin-bottom:24px;">
+        <div class="poke-card" style="cursor:default;">
+          <h3>Cobblemon &amp; QoL</h3>
+          <p>Cobblemon Party Extras, Trainers Backpack, JEI, AppleSkin, Watut.</p>
+        </div>
+        <div class="poke-card" style="cursor:default;">
+          <h3>Storage &amp; Decoração</h3>
+          <p>Upgraded Iron Chests, Iron Furnaces, Liteminer, Macaw's Windows &amp; Fences.</p>
+        </div>
+      </div>
+      <h3 style="margin-bottom:12px;">Checklist de Aprovação</h3>
+      <div id="approval-list"></div>
+    </section>
+  </main>
+
+  <footer>
+    Liga Pokémon da Nego • Cobbleverse 1.8.1 (MC 1.21.1 / Fabric)
+  </footer>
+
+  <!-- Modal Interativo -->
+  <div class="modal-backdrop" id="poke-modal" onclick="closePokeModal(event)">
+    <div class="modal">
+      <div class="modal-icon" id="modal-icon">⚡</div>
+      <h3 id="modal-title">Título</h3>
+      <p id="modal-desc">Descrição</p>
+      <button class="btn btn-yellow" onclick="document.getElementById('poke-modal').classList.remove('open')">Fechar</button>
+    </div>
+  </div>
+
+  <script>
+    const CONFIG = {
+      NOME_DO_EVENTO: "Liga Pokémon da Nego",
+      DATA_INICIO: "2027-01-15T20:00:00",
+      PONTUACAO: { pokedexTeto: 150, ginasioPorInsignia: 15, ginasioTeto: 120, ligaConselho: 20, ligaCampeao: 60, dueloVitoria: 15, dueloTeto: 60 },
+      DESEMPATE: ["insignias", "liga", "pokedex"]
+    };
+
+    const EQUIPES_BASE = [
+      { id: "A", nome: "Esquadrão Carmesim", cor: "#EF4444", mascot: "🔥", jogadores: ["Jogador 1", "Jogador 2", "Jogador 3", "Jogador 4 (Opcional)"], pokedex: 0, insignias: 0, liga: 0 },
+      { id: "B", nome: "Ordem Safira", cor: "#3B82F6", mascot: "💧", jogadores: ["Jogador 1", "Jogador 2", "Jogador 3", "Jogador 4 (Opcional)"], pokedex: 0, insignias: 0, liga: 0 },
+      { id: "C", nome: "Vanguarda Esmeralda", cor: "#10B981", mascot: "🌿", jogadores: ["Jogador 1", "Jogador 2", "Jogador 3", "Jogador 4 (Opcional)"], pokedex: 0, insignias: 0, liga: 0 },
+      { id: "D", nome: "Tropa Dourada", cor: "#F59E0B", mascot: "⚡", jogadores: ["Jogador 1", "Jogador 2", "Jogador 3", "Jogador 4 (Opcional)"], pokedex: 0, insignias: 0, liga: 0 }
+    ];
+
+    const PENDENCIAS = [
+      "Confirmar versão final do Cobbleverse (1.8.1)",
+      "Validar lista de mods extras (MC 1.21.1 + Fabric)",
+      "Definir pontuação de Duelo X1 (15 ou 20 pts) e Liga (20/60 ou 10/40)",
+      "Confirmar data de início e formação das equipes"
+    ];
+
+    let teamCount = 4;
+    let duelResults = JSON.parse(localStorage.getItem("cobble_duels") || "{}");
+    let approvals = JSON.parse(localStorage.getItem("cobble_approvals") || "{}");
+
+    function goPage(pageId) {
+      document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.page === pageId));
+      document.getElementById("page-" + pageId).classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    document.querySelectorAll(".tab-btn").forEach(btn => btn.addEventListener("click", () => goPage(btn.dataset.page)));
+
+    function openPokeModal(title, icon, desc) {
+      document.getElementById("modal-title").textContent = title;
+      document.getElementById("modal-icon").textContent = icon;
+      document.getElementById("modal-desc").textContent = desc;
+      document.getElementById("poke-modal").classList.add("open");
+    }
+    function closePokeModal(e) {
+      if (e.target.id === "poke-modal") e.target.classList.remove("open");
+    }
+
+    function updateCountdown() {
+      const diff = Math.max(0, new Date(CONFIG.DATA_INICIO).getTime() - Date.now());
+      document.getElementById("cd-d").textContent = String(Math.floor(diff / 86400000)).padStart(2, "0");
+      document.getElementById("cd-h").textContent = String(Math.floor((diff / 3600000) % 24)).padStart(2, "0");
+      document.getElementById("cd-m").textContent = String(Math.floor((diff / 60000) % 60)).padStart(2, "0");
+      document.getElementById("cd-s").textContent = String(Math.floor((diff / 1000) % 60)).padStart(2, "0");
+    }
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    function getActiveTeams() { return EQUIPES_BASE.slice(0, teamCount); }
+    function generatePairs(teams) {
+      const pairs = [];
+      for (let i = 0; i < teams.length; i++) for (let j = i + 1; j < teams.length; j++) pairs.push([teams[i], teams[j]]);
+      return pairs;
+    }
+
+    function renderPointsTable() {
+      const duelWin = document.getElementById("opt-duelo-20").checked ? 20 : CONFIG.PONTUACAO.dueloVitoria;
+      const ligaRed = document.getElementById("opt-liga-reduzida").checked;
+      const conselho = ligaRed ? 10 : CONFIG.PONTUACAO.ligaConselho;
+      const campeao = ligaRed ? 40 : CONFIG.PONTUACAO.ligaCampeao;
+      const totalMax = CONFIG.PONTUACAO.pokedexTeto + CONFIG.PONTUACAO.ginasioTeto + conselho + campeao + CONFIG.PONTUACAO.dueloTeto;
+
+      const rows = [
+        { cat: "Pokédex", regra: "1 pt até 100; 0,5 pt de 101 a 200", teto: 150 },
+        { cat: "Ginásios", regra: "15 pts por insígnia (1x por equipe)", teto: 120 },
+        { cat: "Liga: Conselho", regra: "Chegar à Elite Four", teto: conselho },
+        { cat: "Liga: Campeão", regra: "Vencer o Campeão", teto: campeao },
+        { cat: "Duelo X1", regra: `Vitória ${dueloWin}; derrota/empate 0`, teto: 60 }
+      ];
+      document.getElementById("points-table-body").innerHTML = rows.map(r => {
+        const pct = Math.round((r.teto / totalMax) * 100);
+        return `<tr><td><strong>${r.cat}</strong></td><td>${r.regra}</td><td><strong>${r.teto} pts</strong></td><td style="min-width:120px;">${pct}%<div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div></td></tr>`;
+      }).join("") + `<tr><td colspan="2"><strong>Máximo possível</strong></td><td colspan="2"><strong style="color:var(--yellow);">${totalMax} pontos</strong></td></tr>`;
+    }
+
+    function renderTeamsAndScoreboard() {
+      const teams = getActiveTeams();
+      const winPts = document.getElementById("opt-duelo-20").checked ? 20 : CONFIG.PONTUACAO.dueloVitoria;
+      const duelPts = {};
+      teams.forEach(t => duelPts[t.id] = 0);
+      generatePairs(teams).forEach(([a, b]) => {
+        const res = duelResults[`${a.id}-${b.id}`] || "pendente";
+        if (res === "A") duelPts[a.id] += winPts;
+        if (res === "B") duelPts[b.id] += winPts;
+      });
+
+      document.getElementById("teams-grid").innerHTML = teams.map(t => `
+        <div class="poke-card" style="border-top:4px solid ${t.cor};" onclick="openPokeModal('${t.nome}', '${t.mascot}', 'Equipe com 3 a 4 jogadores. Nenhuma restrição de tipo Pokémon!')">
+          <span class="poke-avatar">${t.mascot}</span>
+          <h3>${t.nome}</h3>
+          <p>${t.jogadores.join(" • ")}</p>
+        </div>
+      `).join("");
+
+      const ranked = teams.map(t => {
+        const duelos = Math.min(60, duelPts[t.id]);
+        return { ...t, duelos, total: t.pokedex + t.insignias + t.liga + duelos };
+      }).sort((a, b) => b.total - a.total || b.insignias - a.insignias || b.liga - a.liga || b.pokedex - a.pokedex);
+
+      document.getElementById("scoreboard-body").innerHTML = ranked.map((t, i) => `
+        <tr><td><strong>#${i + 1}</strong></td><td><span style="color:${t.cor}">●</span> ${t.nome}</td><td>${t.pokedex}</td><td>${t.insignias}</td><td>${t.liga}</td><td>${t.duelos}</td><td><strong style="color:var(--yellow)">${t.total}</strong></td></tr>
+      `).join("");
+    }
+
+    function renderDuels() {
+      const pairs = generatePairs(getActiveTeams());
+      document.getElementById("duels-list").innerHTML = pairs.map(([a, b], idx) => {
+        const key = `${a.id}-${b.id}`;
+        const val = duelResults[key] || "pendente";
+        return `
+          <div class="duel-row">
+            <div><strong>Duelo ${idx + 1}:</strong> <span style="color:${a.cor}">${a.nome}</span> vs <span style="color:${b.cor}">${b.nome}</span></div>
+            <select data-key="${key}">
+              <option value="pendente" ${val==="pendente"?"selected":""}>Pendente</option>
+              <option value="A" ${val==="A"?"selected":""}>Vitória: ${a.nome}</option>
+              <option value="B" ${val==="B"?"selected":""}>Vitória: ${b.nome}</option>
+              <option value="empate" ${val==="empate"?"selected":""}>Empate (0 pts)</option>
+              <option value="cancelado" ${val==="cancelado"?"selected":""}>Cancelado</option>
+            </select>
+          </div>
+        `;
+      }).join("");
+      document.querySelectorAll("#duels-list select").forEach(s => s.addEventListener("change", e => {
+        duelResults[e.target.dataset.key] = e.target.value;
+        localStorage.setItem("cobble_duels", JSON.stringify(duelResults));
+        renderTeamsAndScoreboard();
+      }));
+    }
+
+    function renderApprovals() {
+      document.getElementById("approval-list").innerHTML = PENDENCIAS.map((item, idx) => {
+        const saved = approvals[idx] || { done: false, by: "" };
+        return `
+          <div class="check-item">
+            <label style="cursor:pointer;"><input type="checkbox" data-idx="${idx}" ${saved.done?"checked":""}/> ${item}</label>
+            <input type="text" placeholder="Aprovado por..." value="${saved.by}" data-by="${idx}" />
+          </div>
+        `;
+      }).join("");
+      document.querySelectorAll("#approval-list input[type='checkbox']").forEach(c => c.addEventListener("change", e => {
+        approvals[e.target.dataset.idx] = { ...(approvals[e.target.dataset.idx] || {}), done: e.target.checked };
+        localStorage.setItem("cobble_approvals", JSON.stringify(approvals));
+      }));
+      document.querySelectorAll("#approval-list input[type='text']").forEach(t => t.addEventListener("input", e => {
+        approvals[e.target.dataset.by] = { ...(approvals[e.target.dataset.by] || {}), by: e.target.value };
+        localStorage.setItem("cobble_approvals", JSON.stringify(approvals));
+      }));
+    }
+
+    document.getElementById("team-count").addEventListener("change", e => { teamCount = Number(e.target.value); renderTeamsAndScoreboard(); renderDuels(); });
+    document.getElementById("opt-duelo-20").addEventListener("change", () => { renderPointsTable(); renderTeamsAndScoreboard(); });
+    document.getElementById("opt-liga-reduzida").addEventListener("change", renderPointsTable);
+
+    renderPointsTable();
+    renderTeamsAndScoreboard();
+    renderDuels();
+    renderApprovals();
+  </script>
+</body>
+</html>

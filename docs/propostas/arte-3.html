@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Liga Pokémon da Nego | Cartaz de Torneio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --poster-red: #c21a16;
+      --paper: #f6f5f0;
+      --ink: #0e0c0b;
+      --ink-soft: #2e2a28;
+      --gold: #ffd026;
+      --crimson: #b81814;
+      --sapphire: #1248b8;
+      --emerald: #0f7a3d;
+      --font-display: "Anton", Impact, "Arial Narrow", sans-serif;
+      --font-body: "DM Sans", system-ui, -apple-system, sans-serif;
+      --t-head: clamp(1.85rem, 3.6vw, 3rem);
+      --t-body: 1rem;
+      --t-small: 0.875rem;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; background: var(--poster-red); }
+    body {
+      margin: 0;
+      font-family: var(--font-body);
+      font-size: var(--t-body);
+      line-height: 1.5;
+      color: var(--ink);
+      background: var(--poster-red);
+      overflow-x: clip;
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    img { display: block; max-width: 100%; }
+    a { color: inherit; }
+
+    /* Topbar editorial */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--poster-red);
+      border-bottom: 3px solid var(--ink);
+    }
+    .topbar-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 0 clamp(16px, 4vw, 40px);
+      height: 62px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      text-decoration: none;
+      font-family: var(--font-display);
+      font-size: clamp(1.35rem, 2.4vw, 1.8rem);
+      letter-spacing: 0.01em;
+      color: var(--paper);
+      white-space: nowrap;
+      text-shadow: 2px 2px 0 var(--ink);
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+    .nav-links a {
+      text-decoration: none;
+      font-size: var(--t-small);
+      font-weight: 700;
+      color: var(--paper);
+      white-space: nowrap;
+      transition: color 150ms var(--ease);
+    }
+    .nav-links a:hover,
+    .nav-links a:focus-visible {
+      color: var(--gold);
+      outline: none;
+    }
+    .menu-toggle {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0 14px;
+      border: 2px solid var(--ink);
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: var(--t-small);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mobile-drawer {
+      display: none;
+      background: var(--ink);
+      border-top: 2px solid var(--gold);
+      padding: 8px clamp(16px, 4vw, 40px) 16px;
+    }
+    .mobile-drawer.open { display: flex; flex-direction: column; }
+    .mobile-drawer a {
+      text-decoration: none;
+      font-weight: 700;
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(246, 245, 240, 0.18);
+      color: var(--paper);
+    }
+    .mobile-drawer a:last-child { border-bottom: 0; }
+
+    /* Poster Hero */
+    .poster-hero {
+      position: relative;
+      background: var(--poster-red);
+      color: var(--paper);
+      overflow: hidden;
+      min-height: min(calc(100svh - 62px), 780px);
+      display: flex;
+      align-items: stretch;
+    }
+    .poster-inner {
+      position: relative;
+      width: 100%;
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: clamp(24px, 4.5vw, 48px) clamp(16px, 4vw, 40px) clamp(32px, 5vw, 56px);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      align-content: space-between;
+    }
+    .poster-title {
+      position: relative;
+      z-index: 3;
+      margin: 0;
+      max-width: 10ch;
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: clamp(3.4rem, 12.6vw, 10.6rem);
+      line-height: 0.86;
+      letter-spacing: -0.01em;
+      text-transform: uppercase;
+      color: var(--paper);
+      text-shadow: 5px 5px 0 var(--ink);
+    }
+    .poster-art-wrap {
+      position: absolute;
+      right: clamp(-36px, 1vw, 24px);
+      top: 50%;
+      transform: translateY(-50%);
+      width: min(64vw, 760px);
+      z-index: 1;
+      pointer-events: none;
+    }
+    .poster-art {
+      width: 100%;
+      height: auto;
+      -webkit-mask-image: radial-gradient(ellipse 92% 92% at 50% 50%, #000 76%, transparent 100%);
+      mask-image: radial-gradient(ellipse 92% 92% at 50% 50%, #000 76%, transparent 100%);
+    }
+    .poster-bottom {
+      position: relative;
+      z-index: 3;
+      margin-top: clamp(24px, 5vw, 48px);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 16px;
+      max-width: 420px;
+    }
+    .poster-copy {
+      margin: 0;
+      font-size: var(--t-body);
+      font-weight: 700;
+      color: var(--paper);
+      text-shadow: 0 2px 10px rgba(14, 12, 11, 0.45);
+    }
+    .cta-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 54px;
+      padding: 0 28px;
+      border: 0;
+      background: var(--ink);
+      color: var(--gold);
+      font-family: var(--font-body);
+      font-size: var(--t-body);
+      font-weight: 700;
+      cursor: pointer;
+      clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+      transition: background-color 160ms var(--ease), color 160ms var(--ease), transform 160ms var(--ease);
+    }
+    .cta-btn:hover {
+      background: var(--paper);
+      color: var(--ink);
+      transform: translateY(-2px);
+    }
+    .cta-btn:active { transform: translateY(0); }
+    .cta-btn:focus-visible {
+      outline: 3px solid var(--gold);
+      outline-offset: 3px;
+    }
+    .cta-btn svg { width: 20px; height: 20px; flex-shrink: 0; }
+    .cta-feedback {
+      min-height: 1.3em;
+      margin: -4px 0 0;
+      font-size: var(--t-small);
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    /* Sheet de equipes estilo bandeirão editorial */
+    .teams-sheet {
+      background: var(--paper);
+      border-top: 4px solid var(--ink);
+    }
+    .sheet-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: clamp(40px, 6vw, 72px) clamp(16px, 4vw, 40px);
+    }
+    .sheet-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding-bottom: 18px;
+      border-bottom: 3px solid var(--ink);
+    }
+    .sheet-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: var(--t-head);
+      line-height: 1;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+    .sheet-note {
+      margin: 0;
+      font-size: var(--t-small);
+      font-weight: 700;
+      color: var(--ink-soft);
+    }
+
+    .poster-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .poster-row {
+      position: relative;
+      display: grid;
+      grid-template-columns: 44px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 20px;
+      padding: 24px 20px 24px 32px;
+      border-bottom: 2px solid var(--ink);
+      color: var(--ink);
+      background: transparent;
+      transition: background-color 180ms var(--ease), color 180ms var(--ease), transform 180ms var(--ease);
+    }
+    .poster-row::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 12px;
+      background: var(--row-color);
+      transition: width 180ms var(--ease);
+    }
+    .poster-row:hover,
+    .poster-row:focus-within {
+      background: var(--row-color);
+      color: #ffffff;
+    }
+    .poster-row:hover .row-meta,
+    .poster-row:focus-within .row-meta {
+      color: #f6f5f0;
+    }
+    .row-icon { width: 38px; height: 38px; flex-shrink: 0; }
+    .row-name {
+      margin: 0;
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: var(--t-head);
+      line-height: 1;
+      text-transform: uppercase;
+    }
+    .row-meta {
+      text-align: right;
+      font-size: var(--t-body);
+      font-weight: 700;
+      color: var(--ink-soft);
+      white-space: nowrap;
+      transition: color 180ms var(--ease);
+    }
+
+    /* Faixa ouro de fechamento */
+    .gold-band {
+      background: var(--gold);
+      border-top: 4px solid var(--ink);
+      color: var(--ink);
+    }
+    .gold-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: clamp(28px, 4.5vw, 44px) clamp(16px, 4vw, 40px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px 40px;
+      flex-wrap: wrap;
+    }
+    .gold-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: var(--t-head);
+      line-height: 1;
+      text-transform: uppercase;
+    }
+    .gold-copy {
+      margin: 0;
+      max-width: 46ch;
+      font-size: var(--t-body);
+      font-weight: 700;
+    }
+
+    .site-footer {
+      background: var(--ink);
+      color: var(--paper);
+      padding: 20px clamp(16px, 4vw, 40px);
+    }
+    .footer-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: var(--t-small);
+    }
+
+    /* Motion */
+    @keyframes snapIn {
+      from { opacity: 0; transform: translateX(-18px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    .poster-title { animation: snapIn 0.55s var(--ease) both; }
+    .poster-bottom { animation: snapIn 0.55s var(--ease) 0.14s both; }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .poster-hero { min-height: auto; }
+      .poster-inner { padding-bottom: 36px; gap: 12px; }
+      .poster-title {
+        max-width: 100%;
+        font-size: clamp(3.1rem, 15.5vw, 5.8rem);
+        text-shadow: 3px 3px 0 var(--ink);
+      }
+      .poster-art-wrap {
+        position: relative;
+        right: auto;
+        top: auto;
+        transform: none;
+        width: 100%;
+        max-width: 520px;
+        margin: -8px auto 0;
+      }
+      .poster-bottom {
+        margin-top: 8px;
+        max-width: 100%;
+      }
+    }
+    @media (max-width: 680px) {
+      .nav-links { display: none; }
+      .menu-toggle { display: inline-flex; }
+      .topbar-inner { height: 58px; }
+      .poster-title { font-size: clamp(2.85rem, 15vw, 3.8rem); line-height: 0.88; }
+      .cta-btn {
+        width: 100%;
+        clip-path: none;
+      }
+      .poster-row {
+        grid-template-columns: 32px minmax(0, 1fr);
+        gap: 10px 14px;
+        padding: 20px 14px 20px 24px;
+      }
+      .row-icon { width: 30px; height: 30px; }
+      .row-meta {
+        grid-column: 2;
+        text-align: left;
+        font-size: var(--t-small);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .poster-title, .poster-bottom { animation: none; }
+      *, *::before, *::after { transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#topo" class="brand">Liga da Nego</a>
+      <nav class="nav-links" aria-label="Navegação principal">
+        <a href="#equipes">Equipes</a>
+        <a href="#inicio">Estreia</a>
+        <a href="#topo">Grupo</a>
+      </nav>
+      <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="mobileDrawer">
+        Menu
+      </button>
+    </div>
+    <div class="mobile-drawer" id="mobileDrawer">
+      <a href="#equipes">Equipes</a>
+      <a href="#inicio">Estreia</a>
+      <a href="#topo">Grupo</a>
+    </div>
+  </header>
+
+  <main id="topo">
+    <section class="poster-hero" aria-label="Cartaz principal da Liga Pokémon da Nego">
+      <div class="poster-inner">
+        <h1 class="poster-title">Liga Pokémon da Nego</h1>
+
+        <div class="poster-art-wrap">
+          <img
+            class="poster-art"
+            src="assets/mascote-3.jpg"
+            alt="Ilustração em serigrafia do mascote dragão de fogo original da Liga da Nego em traço preto, branco e chamas douradas sobre fundo vermelho."
+          />
+        </div>
+
+        <div class="poster-bottom">
+          <p class="poster-copy">Três equipes. Doze treinadores. Começo em breve.</p>
+          <button type="button" class="cta-btn" id="waBtn" data-whatsapp-placeholder="true">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.6 14.1c-.2.7-1.4 1.3-2 1.4-.5.1-1.2.1-1.9-.1a17 17 0 0 1-1.7-.6 13.7 13.7 0 0 1-5.2-4.6c-.4-.6-1.2-1.7-1.2-3.2 0-1.5.8-2.3 1-2.6.3-.3.6-.4.8-.4h.6c.2 0 .5 0 .7.5l.9 2.2c.1.2.1.4 0 .6l-.4.5-.3.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.5 1.5.3.1.5.1.7-.1l.8-1c.2-.2.4-.2.6-.1l2.1 1c.3.1.5.2.5.3.1.2.1.8-.1 1.5Z"/>
+            </svg>
+            Entrar no grupo do WhatsApp
+          </button>
+          <p class="cta-feedback" id="waFeedback" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="teams-sheet" id="equipes" aria-labelledby="equipes-title">
+      <div class="sheet-inner">
+        <div class="sheet-head">
+          <h2 class="sheet-title" id="equipes-title">As três equipes</h2>
+          <p class="sheet-note">4 jogadores em cada lado</p>
+        </div>
+        <ul class="poster-list">
+          <li class="poster-row" style="--row-color: var(--crimson);">
+            <svg class="row-icon" viewBox="0 0 38 38" fill="none" aria-hidden="true">
+              <path d="M19 3L33 15L19 35L5 15L19 3Z" fill="currentColor" />
+            </svg>
+            <h3 class="row-name">Esquadrão Carmesim</h3>
+            <span class="row-meta">4 jogadores</span>
+          </li>
+          <li class="poster-row" style="--row-color: var(--sapphire);">
+            <svg class="row-icon" viewBox="0 0 38 38" fill="none" aria-hidden="true">
+              <path d="M19 3L34 11V27L19 35L4 27V11L19 3Z" fill="currentColor" />
+            </svg>
+            <h3 class="row-name">Ordem Safira</h3>
+            <span class="row-meta">4 jogadores</span>
+          </li>
+          <li class="poster-row" style="--row-color: var(--emerald);">
+            <svg class="row-icon" viewBox="0 0 38 38" fill="none" aria-hidden="true">
+              <path d="M4 8H34L27 28L19 35L11 28L4 8Z" fill="currentColor" />
+            </svg>
+            <h3 class="row-name">Vanguarda Esmeralda</h3>
+            <span class="row-meta">4 jogadores</span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="gold-band" id="inicio" aria-labelledby="inicio-title">
+      <div class="gold-inner">
+        <h2 class="gold-title" id="inicio-title">Começa em breve</h2>
+        <p class="gold-copy">Data de estreia e placar oficial divulgados pelo dono da liga no grupo do WhatsApp.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>Liga Pokémon da Nego</span>
+      <span>Todos contra todos</span>
+    </div>
+  </footer>
+
+  <script>
+    const menuToggle = document.getElementById('menuToggle');
+    const mobileDrawer = document.getElementById('mobileDrawer');
+    menuToggle.addEventListener('click', () => {
+      const open = mobileDrawer.classList.toggle('open');
+      menuToggle.setAttribute('aria-expanded', String(open));
+      menuToggle.textContent = open ? 'Fechar' : 'Menu';
+    });
+    mobileDrawer.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', () => {
+        mobileDrawer.classList.remove('open');
+        menuToggle.setAttribute('aria-expanded', 'false');
+        menuToggle.textContent = 'Menu';
+      });
+    });
+
+    const waBtn = document.getElementById('waBtn');
+    const waFeedback = document.getElementById('waFeedback');
+    waBtn.addEventListener('click', () => {
+      waFeedback.textContent = 'Espaço reservado: o link do WhatsApp entra aqui antes da estreia.';
+    });
+  </script>
+</body>
+</html>

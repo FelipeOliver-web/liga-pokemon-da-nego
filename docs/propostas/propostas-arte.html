@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Comparador de Direções de Arte | Liga Pokémon da Nego</title>
+  <style>
+    :root {
+      --bg: #141414;
+      --bar: #1e1e1e;
+      --line: #343434;
+      --ink: #f4f4f2;
+      --muted: #b5b5b0;
+      --active: #ffb224;
+      --active-ink: #141008;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      display: flex;
+      flex-direction: column;
+    }
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--bar);
+      border-bottom: 1px solid var(--line);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .segmented {
+      display: inline-flex;
+      border: 1px solid var(--line);
+      background: var(--bg);
+    }
+    .seg-btn {
+      appearance: none;
+      border: 0;
+      border-right: 1px solid var(--line);
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 150ms var(--ease), color 150ms var(--ease);
+    }
+    .seg-btn:last-child { border-right: 0; }
+    .seg-btn:hover { color: var(--ink); }
+    .seg-btn[aria-pressed="true"] {
+      background: var(--active);
+      color: var(--active-ink);
+    }
+    .open-link {
+      color: var(--ink);
+      text-decoration: none;
+      border: 1px solid var(--line);
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: border-color 150ms var(--ease), color 150ms var(--ease);
+    }
+    .open-link:hover { border-color: var(--active); color: var(--active); }
+    .stage {
+      flex: 1;
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      overflow-x: auto;
+    }
+    .frame-wrap {
+      width: 100%;
+      max-width: 1440px;
+      background: #000;
+      border: 1px solid var(--line);
+      transition: width 220ms var(--ease);
+    }
+    .frame-wrap.mobile {
+      width: 360px;
+      max-width: 360px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+    iframe {
+      display: block;
+      width: 100%;
+      height: calc(100vh - 96px);
+      min-height: 680px;
+      border: 0;
+      background: #fff;
+    }
+    .side-grid {
+      display: none;
+      width: 100%;
+      grid-template-columns: repeat(3, minmax(320px, 1fr));
+      gap: 16px;
+    }
+    .side-grid.active { display: grid; }
+    .side-card {
+      border: 1px solid var(--line);
+      background: var(--bar);
+      display: flex;
+      flex-direction: column;
+    }
+    .side-head {
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--line);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .side-head a { color: var(--active); text-decoration: none; }
+    .side-card iframe { height: 640px; min-height: 640px; }
+    @media (max-width: 1100px) {
+      .side-grid.active { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="toolbar">
+    <h1 class="title">Propostas de arte: Liga da Nego</h1>
+    <div class="controls">
+      <div class="segmented" role="group" aria-label="Escolher proposta">
+        <button type="button" class="seg-btn" data-src="arte-1.html" aria-pressed="true">1. Estádio</button>
+        <button type="button" class="seg-btn" data-src="arte-2.html" aria-pressed="false">2. Voxel</button>
+        <button type="button" class="seg-btn" data-src="arte-3.html" aria-pressed="false">3. Cartaz</button>
+      </div>
+      <div class="segmented" role="group" aria-label="Escolher visualização">
+        <button type="button" class="seg-btn" data-view="desktop" aria-pressed="true">Desktop</button>
+        <button type="button" class="seg-btn" data-view="mobile" aria-pressed="false">360 px</button>
+        <button type="button" class="seg-btn" data-view="all" aria-pressed="false">Todas</button>
+      </div>
+      <a class="open-link" id="openLink" href="arte-1.html" target="_blank" rel="noopener">Abrir tela cheia</a>
+    </div>
+  </header>
+
+  <main class="stage">
+    <div class="frame-wrap" id="singleWrap">
+      <iframe id="previewFrame" src="arte-1.html" title="Prévia da direção de arte selecionada"></iframe>
+    </div>
+
+    <div class="side-grid" id="sideGrid" aria-label="Comparação das três propostas lado a lado">
+      <div class="side-card">
+        <div class="side-head"><span>1. Noite de Estádio</span><a href="arte-1.html" target="_blank" rel="noopener">Abrir</a></div>
+        <iframe src="arte-1.html" title="Proposta 1: Noite de Estádio"></iframe>
+      </div>
+      <div class="side-card">
+        <div class="side-head"><span>2. Arena Voxel</span><a href="arte-2.html" target="_blank" rel="noopener">Abrir</a></div>
+        <iframe src="arte-2.html" title="Proposta 2: Arena Voxel"></iframe>
+      </div>
+      <div class="side-card">
+        <div class="side-head"><span>3. Cartaz de Torneio</span><a href="arte-3.html" target="_blank" rel="noopener">Abrir</a></div>
+        <iframe src="arte-3.html" title="Proposta 3: Cartaz de Torneio"></iframe>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const previewFrame = document.getElementById('previewFrame');
+    const singleWrap = document.getElementById('singleWrap');
+    const sideGrid = document.getElementById('sideGrid');
+    const openLink = document.getElementById('openLink');
+    const artBtns = document.querySelectorAll('[data-src]');
+    const viewBtns = document.querySelectorAll('[data-view]');
+
+    let currentSrc = 'arte-1.html';
+    let currentView = 'desktop';
+
+    const sync = () => {
+      openLink.href = currentSrc;
+      if (currentView === 'all') {
+        singleWrap.style.display = 'none';
+        sideGrid.classList.add('active');
+      } else {
+        sideGrid.classList.remove('active');
+        singleWrap.style.display = 'block';
+        singleWrap.classList.toggle('mobile', currentView === 'mobile');
+        if (previewFrame.getAttribute('src') !== currentSrc) {
+          previewFrame.setAttribute('src', currentSrc);
+        }
+      }
+    };
+
+    artBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentSrc = btn.dataset.src;
+        if (currentView === 'all') currentView = 'desktop';
+        artBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        viewBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === currentView)));
+        sync();
+      });
+    });
+
+    viewBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentView = btn.dataset.view;
+        viewBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        sync();
+      });
+    });
+  </script>
+</body>
+</html>
