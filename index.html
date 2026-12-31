@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Liga Pokémon da Nego | Noite de Estádio</title>
+  <title>Liga Pokémon da Nego — Cobbleverse 1.8.1</title>
   <meta property="og:title" content="Liga Pokémon da Nego" />
-  <meta property="og:description" content="Três equipes, doze treinadores e a disputa pelo título no Cobbleverse 1.8.1." />
+  <meta property="og:description" content="12 treinadores, uma vila na planície e eventos semanais no Cobbleverse 1.8.1." />
   <meta property="og:image" content="assets/logo-lucario.jpg" />
   <meta property="og:type" content="website" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -351,8 +351,8 @@
     }
     .scoreboard-grid.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .team-slot {
-      position: relative; display: grid; grid-template-columns: 58px minmax(0, 1fr);
-      align-items: center; gap: 18px;
+      position: relative; display: grid; grid-template-columns: 1fr;
+      align-items: start; gap: 12px;
       padding: 26px 24px 26px 30px;
       border-right: 1px solid var(--line);
       transition: background-color 180ms var(--ease);
@@ -942,20 +942,13 @@
         </div>
         <div class="page-head">
           <div>
-            <h1 class="page-title" id="duelosTitle">Eventos Semanais</h1>
-            <p class="page-lead" id="duelosLead">Toda semana um campeonato competitivo diferente. Os 3 melhores players levam prêmios!</p>
+            <h1 class="page-title" id="duelosTitle">Eventos</h1>
+            <p class="page-lead" id="duelosLead">Eventos competitivos semanais valendo prêmios para o Top 3 Players.</p>
           </div>
         </div>
-        <div class="teams-detail-list">
-          <article class="team-panel" style="--team-color: var(--gold);">
-            <div class="team-panel-top"><strong>Semana 1</strong><span class="team-panel-rank is-leader">Em breve</span></div>
-          </article>
-          <article class="team-panel" style="--team-color: var(--emerald);">
-            <div class="team-panel-top"><strong>Semana 2</strong><span class="team-panel-rank">Em breve</span></div>
-          </article>
-          <article class="team-panel" style="--team-color: var(--crimson);">
-            <div class="team-panel-top"><strong>Semana 3</strong><span class="team-panel-rank">Em breve</span></div>
-          </article>
+        <div class="opening-panel">
+          <h2>Em breve</h2>
+          <p style="margin:0;">Os eventos da semana serão divulgados aqui e no grupo oficial do WhatsApp.</p>
         </div>
       </div>
     </section>
