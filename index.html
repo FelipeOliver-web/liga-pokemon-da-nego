@@ -1397,6 +1397,18 @@
         toastTimer = setTimeout(() => el.classList.remove("show"), 2800);
       }
 
+      const TEAM_LOGOS = {
+        A: "assets/equipe-carmesim.jpg",
+        B: "assets/equipe-safira.jpg",
+        C: "assets/equipe-esmeralda.jpg"
+      };
+      function renderTeamCrest(team, cls) {
+        if (TEAM_LOGOS[team.id]) {
+          return `<img src="${TEAM_LOGOS[team.id]}" alt="${escapeHtml(team.nome)}" class="${cls}" style="border-radius:50%; object-fit:cover; border:2px solid ${team.cor};" />`;
+        }
+        return `<svg class="${cls}" aria-hidden="true"><use href="#${team.crest}"></use></svg>`;
+      }
+
       function renderStatusTag(match, entry) {
         const res = (entry && entry.resultado) || "pendente";
         if (res === "vitoria_a") return `<span class="status-tag is-win" style="--team-color:${match.a.cor};--team-text:${match.a.corTexto};">Vitória: ${escapeHtml(match.a.nome)}</span>`;
@@ -1460,12 +1472,12 @@
         grid.classList.toggle("four", activeTeams.length === 4);
         grid.innerHTML = activeTeams.map(t => {
           const ptsLabel = standings.hasAnyPoints ? ` · ${formatPts(rankById[t.id].total)} pts` : "";
-          return `<article class="team-slot" style="--team-color:${t.cor};"><svg class="team-emblem" aria-hidden="true"><use href="#${t.crest}"></use></svg><div class="team-info"><h3 class="team-name">${escapeHtml(t.nome)}</h3><div class="team-roster"><span class="roster-slots" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>4 treinadores${ptsLabel}</span></div></div></article>`;
+          return `<article class="team-slot" style="--team-color:${t.cor};">${renderTeamCrest(t, "team-emblem")}<div class="team-info"><h3 class="team-name">${escapeHtml(t.nome)}</h3><div class="team-roster"><span class="roster-slots" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>4 treinadores${ptsLabel}</span></div></div></article>`;
         }).join("");
 
         document.getElementById("homeFixturesList").innerHTML = standings.duelStats.matches.slice(0, 6).map(m => {
           const entry = state.duels[m.key] || {};
-          return `<div class="fixture-row"><div class="fixture-pair"><span class="fixture-team"><svg class="mini-crest" aria-hidden="true"><use href="#${m.a.crest}"></use></svg>${escapeHtml(m.a.nome)}</span><span class="fixture-vs">×</span><span class="fixture-team"><svg class="mini-crest" aria-hidden="true"><use href="#${m.b.crest}"></use></svg>${escapeHtml(m.b.nome)}</span></div><div class="fixture-meta"><span class="fixture-date">${escapeHtml(formatDateTimePtBR(entry.dataHora))}</span>${renderStatusTag(m, entry)}</div></div>`;
+          return `<div class="fixture-row"><div class="fixture-pair"><span class="fixture-team">${renderTeamCrest(m.a, "mini-crest")}${escapeHtml(m.a.nome)}</span><span class="fixture-vs">×</span><span class="fixture-team">${renderTeamCrest(m.b, "mini-crest")}${escapeHtml(m.b.nome)}</span></div><div class="fixture-meta"><span class="fixture-date">${escapeHtml(formatDateTimePtBR(entry.dataHora))}</span>${renderStatusTag(m, entry)}</div></div>`;
         }).join("");
         renderHeroStatus();
       }
@@ -1477,7 +1489,7 @@
           const t = item.team;
           const rankLabel = hasAnyPoints ? `${item.pos}º lugar` : "Aguardando estreia";
           const leagueTag = t.ligaCampeao ? "Campeão" : (t.ligaConselho ? "Elite Four" : "—");
-          return `<article class="team-panel" style="--team-color:${t.cor};"><div class="team-panel-top"><div class="team-panel-id"><svg class="team-emblem" aria-hidden="true"><use href="#${t.crest}"></use></svg><div><h2 class="team-name">${escapeHtml(t.nome)}</h2><span class="roster-tag">4 treinadores · ${item.record.v}V ${item.record.e}E ${item.record.d}D</span></div></div><span class="team-panel-rank ${item.pos === 1 ? "is-leader" : ""}">${rankLabel}</span></div><ul class="roster-list">${t.jogadores.map((nome, idx) => `<li><span><span class="roster-idx">0${idx + 1}</span><span class="roster-name">${escapeHtml(nome)}</span></span><span class="roster-tag">Treinador</span></li>`).join("")}</ul><div class="team-stats-strip"><div class="stat-mini"><span>Pokédex</span><strong>${formatPts(item.pokedex)}</strong></div><div class="stat-mini"><span>Insígnias</span><strong>${formatPts(item.insignias)}</strong></div><div class="stat-mini"><span>Liga</span><strong>${formatPts(item.liga)}</strong></div><div class="stat-mini"><span>Duelos</span><strong>${formatPts(item.duelos)}</strong></div><div class="stat-mini is-total"><span>Total</span><strong>${formatPts(item.total)}</strong></div></div><div class="roster-tag">Situação na Liga: ${leagueTag} · ${t.pokedexEspecies} espécies · ${t.insignias}/${state.config.pontuacao.ginasioMaxInsignias} insígnias</div></article>`;
+          return `<article class="team-panel" style="--team-color:${t.cor};"><div class="team-panel-top"><div class="team-panel-id">${renderTeamCrest(t, "team-emblem")}<div><h2 class="team-name">${escapeHtml(t.nome)}</h2><span class="roster-tag">4 treinadores · ${item.record.v}V ${item.record.e}E ${item.record.d}D</span></div></div><span class="team-panel-rank ${item.pos === 1 ? "is-leader" : ""}">${rankLabel}</span></div><ul class="roster-list">${t.jogadores.map((nome, idx) => `<li><span><span class="roster-idx">0${idx + 1}</span><span class="roster-name">${escapeHtml(nome)}</span></span><span class="roster-tag">Treinador</span></li>`).join("")}</ul><div class="team-stats-strip"><div class="stat-mini"><span>Pokédex</span><strong>${formatPts(item.pokedex)}</strong></div><div class="stat-mini"><span>Insígnias</span><strong>${formatPts(item.insignias)}</strong></div><div class="stat-mini"><span>Liga</span><strong>${formatPts(item.liga)}</strong></div><div class="stat-mini"><span>Duelos</span><strong>${formatPts(item.duelos)}</strong></div><div class="stat-mini is-total"><span>Total</span><strong>${formatPts(item.total)}</strong></div></div><div class="roster-tag">Situação na Liga: ${leagueTag} · ${t.pokedexEspecies} espécies · ${t.insignias}/${state.config.pontuacao.ginasioMaxInsignias} insígnias</div></article>`;
         }).join("");
       }
 
@@ -1489,7 +1501,7 @@
           const t = item.team;
           const isLeader = hasAnyPoints && item.pos === 1;
           const leagueText = t.ligaCampeao ? "Elite Four + Campeão" : (t.ligaConselho ? "Elite Four" : "—");
-          return `<tr><td><span class="td-pos ${isLeader ? "is-leader" : ""}">${hasAnyPoints ? `${item.pos}º` : "—"}</span></td><td><span class="td-team"><svg class="mini-crest" aria-hidden="true"><use href="#${t.crest}"></use></svg><span style="color:${t.corTexto};">${escapeHtml(t.nome)}</span></span>${item.tieReason ? `<span class="tie-note">${escapeHtml(item.tieReason)}</span>` : ""}</td><td>${formatPts(item.pokedex)}<span class="td-sub">${t.pokedexEspecies} esp.</span></td><td>${formatPts(item.insignias)}<span class="td-sub">${t.insignias}/${state.config.pontuacao.ginasioMaxInsignias}</span></td><td>${formatPts(item.liga)}<span class="td-sub">${leagueText}</span></td><td>${formatPts(item.duelos)}<span class="td-sub">${item.record.v}V · ${item.record.e}E · ${item.record.d}D</span></td><td><span class="td-total ${isLeader ? "is-leader" : ""}">${formatPts(item.total)}</span></td></tr>`;
+          return `<tr><td><span class="td-pos ${isLeader ? "is-leader" : ""}">${hasAnyPoints ? `${item.pos}º` : "—"}</span></td><td><span class="td-team">${renderTeamCrest(t, "mini-crest")}<span style="color:${t.corTexto};">${escapeHtml(t.nome)}</span></span>${item.tieReason ? `<span class="tie-note">${escapeHtml(item.tieReason)}</span>` : ""}</td><td>${formatPts(item.pokedex)}<span class="td-sub">${t.pokedexEspecies} esp.</span></td><td>${formatPts(item.insignias)}<span class="td-sub">${t.insignias}/${state.config.pontuacao.ginasioMaxInsignias}</span></td><td>${formatPts(item.liga)}<span class="td-sub">${leagueText}</span></td><td>${formatPts(item.duelos)}<span class="td-sub">${item.record.v}V · ${item.record.e}E · ${item.record.d}D</span></td><td><span class="td-total ${isLeader ? "is-leader" : ""}">${formatPts(item.total)}</span></td></tr>`;
         }).join("");
         document.getElementById("scoreboardTieStrip").innerHTML = `<strong>Critério de desempate:</strong> <span>${escapeHtml(tieOrder)} → Ordem alfabética</span>`;
         document.getElementById("raceBars").innerHTML = `<div class="section-head" style="margin-bottom:8px;"><h2 class="section-title" style="font-size:var(--t-sub);">Corrida pelo topo</h2><p class="section-meta">Referência do turno: ${formatPts(maxPts.umTurno)} pts (${ranked.length} equipes) · Teto teórico: ${formatPts(maxPts.teorico)} pts</p></div>` + ranked.map(item => {
@@ -1517,7 +1529,7 @@
           const byeTeam = matches[0].bye;
           return `<div class="round-block"><div class="round-head"><h2 class="round-title">Rodada ${roundNum}</h2><span class="section-meta">${byeTeam ? `Folga: ${escapeHtml(byeTeam.nome)}` : "Confrontos simultâneos"}</span></div><div class="fixtures-list" style="margin-top:0;border-top:0;">${matches.map(m => {
             const entry = state.duels[m.key] || {};
-            return `<div class="fixture-row"><div><div class="fixture-pair"><span class="fixture-team"><svg class="mini-crest" aria-hidden="true"><use href="#${m.a.crest}"></use></svg>${escapeHtml(m.a.nome)}</span><span class="fixture-vs">×</span><span class="fixture-team"><svg class="mini-crest" aria-hidden="true"><use href="#${m.b.crest}"></use></svg>${escapeHtml(m.b.nome)}</span></div>${entry.nota ? `<div class="duel-note">${escapeHtml(entry.nota)}</div>` : ""}</div><div class="fixture-meta"><span class="fixture-date">${escapeHtml(formatDateTimePtBR(entry.dataHora))}</span>${renderStatusTag(m, entry)}</div></div>`;
+            return `<div class="fixture-row"><div><div class="fixture-pair"><span class="fixture-team">${renderTeamCrest(m.a, "mini-crest")}${escapeHtml(m.a.nome)}</span><span class="fixture-vs">×</span><span class="fixture-team">${renderTeamCrest(m.b, "mini-crest")}${escapeHtml(m.b.nome)}</span></div>${entry.nota ? `<div class="duel-note">${escapeHtml(entry.nota)}</div>` : ""}</div><div class="fixture-meta"><span class="fixture-date">${escapeHtml(formatDateTimePtBR(entry.dataHora))}</span>${renderStatusTag(m, entry)}</div></div>`;
           }).join("")}</div></div>`;
         }).join("");
       }
