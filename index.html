@@ -775,7 +775,7 @@
   <header class="topbar" id="topbar">
     <div class="topbar-inner">
       <a href="#inicio" class="brand" data-route="inicio">
-        <svg class="brand-mark" aria-hidden="true"><use href="#crest-brand"></use></svg>
+        <img src="assets/logo-lucario.jpg" alt="Liga da Nego" style="width:30px; height:30px; border-radius:50%; object-fit:cover; border:1.5px solid var(--gold);" />
         <span id="brandTitle">Liga da Nego</span>
       </a>
       <nav class="nav-links" aria-label="Navegação principal" id="desktopNav">
@@ -948,64 +948,86 @@
         <div class="page-head">
           <div>
             <h1 class="page-title" id="regrasTitle">Pontos e Regras</h1>
-            <p class="page-lead">Valores provisórios em configuração pela organização.</p>
+            <p class="page-lead">Sem meta e sem obrigação. Jogue no seu ritmo.</p>
           </div>
         </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Categoria</th>
-                <th>Regra de cálculo</th>
-                <th>Teto</th>
-                <th>Peso no máximo teórico</th>
-              </tr>
-            </thead>
-            <tbody id="pointsTableBody"></tbody>
-          </table>
+
+        <h2 class="section-title" style="margin-bottom:18px;">Como ganhar pontos</h2>
+        <div class="teams-detail-list" id="pointsCardsGrid">
+          <article class="team-panel" style="--team-color: var(--emerald);">
+            <h3 class="team-name" style="color:var(--emerald-hi);">Explorar</h3>
+            <div style="display:flex; flex-direction:column; gap:14px; margin-top:6px;">
+              <div>
+                <div style="font-family:var(--font-display); font-size:2rem; font-weight:800; color:var(--ink); line-height:1;">+5 pts</div>
+                <p style="margin:4px 0 0; font-size:var(--t-small); color:var(--muted);">A cada 10 espécies novas na Pokédex da equipe.</p>
+              </div>
+              <div style="border-top:1px solid var(--line); padding-top:12px;">
+                <div style="font-family:var(--font-display); font-size:2rem; font-weight:800; color:var(--ink); line-height:1;">+10 pts</div>
+                <p style="margin:4px 0 0; font-size:var(--t-small); color:var(--muted);">Cada insígnia nova, de qualquer região.</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="team-panel" style="--team-color: var(--crimson);">
+            <h3 class="team-name" style="color:var(--crimson-hi);">Batalhar</h3>
+            <div style="display:flex; flex-direction:column; gap:14px; margin-top:6px;">
+              <div>
+                <div style="font-family:var(--font-display); font-size:2rem; font-weight:800; color:var(--ink); line-height:1;">+20 pts</div>
+                <p style="margin:4px 0 0; font-size:var(--t-small); color:var(--muted);">Elite Four (uma vez por região).</p>
+              </div>
+              <div style="border-top:1px solid var(--line); padding-top:12px;">
+                <div style="font-family:var(--font-display); font-size:2rem; font-weight:800; color:var(--ink); line-height:1;">+30 pts</div>
+                <p style="margin:4px 0 0; font-size:var(--t-small); color:var(--muted);">Campeão (uma vez por região).</p>
+              </div>
+              <div style="border-top:1px solid var(--line); padding-top:12px;">
+                <div style="font-family:var(--font-display); font-size:2rem; font-weight:800; color:var(--ink); line-height:1;">+15 / +5 pts</div>
+                <p style="margin:4px 0 0; font-size:var(--t-small); color:var(--muted);">Luta da semana: vitória 15, derrota 5.</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="team-panel" style="--team-color: var(--gold);">
+            <h3 class="team-name" style="color:var(--gold);">Construir</h3>
+            <div style="display:flex; flex-direction:column; gap:14px; margin-top:6px;">
+              <div>
+                <div style="font-family:var(--font-display); font-size:2rem; font-weight:800; color:var(--ink); line-height:1;">+10 pts</div>
+                <p style="margin:4px 0 0; font-size:var(--t-small); color:var(--muted);">Momento da equipe (base, construção, foto), máx. 1 por semana.</p>
+              </div>
+            </div>
+          </article>
         </div>
-        <div class="tie-strip" id="rulesTieStrip"></div>
+
+        <div class="tie-strip" id="rulesTieStrip" style="margin-top:22px;">
+          <strong>Desempate:</strong> <span>Uma luta extra entre os empatados.</span>
+        </div>
+
         <div class="rules-list">
           <div class="rule-row">
             <span class="rule-num">01</span>
             <div>
               <h3>Jogar sem obrigação</h3>
-              <p>O foco é a diversão da galera. Cada um joga no seu ritmo, sem pressão.</p>
+              <p>Sem meta e sem pressão. Cada um joga no seu ritmo.</p>
             </div>
           </div>
           <div class="rule-row">
             <span class="rule-num">02</span>
             <div>
               <h3>Sem grief, roubo ou dupe</h3>
-              <p>Bases, construções e baús das demais equipes são invioláveis. Proibido usar bugs ou duplicar itens.</p>
+              <p>Respeite as bases e baús das outras equipes. Nada de bugs ou duplicação.</p>
             </div>
           </div>
           <div class="rule-row">
             <span class="rule-num">03</span>
             <div>
               <h3>Zoeira sem humilhação</h3>
-              <p>Brincadeira e provocação saudável fazem parte, mas sempre com respeito entre os amigos.</p>
+              <p>Brincadeira saudável faz parte, sempre com respeito.</p>
             </div>
           </div>
           <div class="rule-row">
             <span class="rule-num">04</span>
             <div>
-              <h3>Duelos em ida e volta (6 semanas)</h3>
-              <p>3 equipes, 1 luta por semana. Cada jogador representa a equipe uma vez, permitindo substituto sem punição.</p>
-            </div>
-          </div>
-          <div class="rule-row">
-            <span class="rule-num">05</span>
-            <div>
               <h3>A organização resolve conflitos</h3>
-              <p>Qualquer dúvida ou conflito de regra é decidido pela organização da liga.</p>
-            </div>
-          </div>
-          <div class="rule-row">
-            <span class="rule-num">06</span>
-            <div>
-              <h3>Versão do servidor</h3>
-              <p>Cobbleverse 1.8.1 · Minecraft 1.21.1 · Fabric · Cobblemon 1.8.4.</p>
+              <p>Qualquer dúvida ou impasse é decidido pela organização.</p>
             </div>
           </div>
         </div>
@@ -1022,7 +1044,7 @@
           </div>
         </div>
         <div class="demo-banner">
-          <span><strong>Verificação pendente:</strong> confirmar compatibilidade com Minecraft 1.21.1 + Fabric e evitar duplicatas com mods já presentes no Cobbleverse 1.8.1 (como Pokenav, Raid Dens, Mega Showdown e PlayerXP).</span>
+          <span><strong>Versão do servidor:</strong> Cobbleverse 1.8.1 · Minecraft 1.21.1 · Fabric · Cobblemon 1.8.4. Confirmar compatibilidade dos mods extras abaixo.</span>
         </div>
         <div class="filter-bar">
           <div class="tab-group" id="modFilters" role="tablist" aria-label="Filtrar mods por categoria">
@@ -1242,16 +1264,14 @@
         return matches;
       }
 
-      function calcPokedexPts(species, p) {
+      function calcPokedexPts(species) {
         const n = Math.max(0, Math.floor(Number(species) || 0));
-        const marcos = Array.isArray(p.pokedexMarcos) ? p.pokedexMarcos : [25, 50, 75, 100, 150];
-        const atingidos = marcos.filter(m => n >= m).length;
-        return Math.min(p.pokedexTeto || 100, atingidos * (p.pokedexPorMarco || 20));
+        return Math.floor(n / 10) * 5;
       }
 
-      function calcGymPts(badges, p) {
-        const n = Math.max(0, Math.min(p.ginasioMaxInsignias, Math.floor(Number(badges) || 0)));
-        return Math.min(p.ginasioTeto, n * p.ginasioPorInsignia);
+      function calcGymPts(badges) {
+        const n = Math.max(0, Math.floor(Number(badges) || 0));
+        return n * 10;
       }
 
       function calcLeaguePts(team, p) {
@@ -1502,11 +1522,8 @@
           const leagueText = t.ligaCampeao ? "Elite Four + Campeão" : (t.ligaConselho ? "Elite Four" : "—");
           return `<tr><td><span class="td-pos ${isLeader ? "is-leader" : ""}">${hasAnyPoints ? `${item.pos}º` : "—"}</span></td><td><span class="td-team">${renderTeamCrest(t, "mini-crest")}<span style="color:${t.corTexto};">${escapeHtml(t.nome)}</span></span>${item.tieReason ? `<span class="tie-note">${escapeHtml(item.tieReason)}</span>` : ""}</td><td>${formatPts(item.pokedex)}<span class="td-sub">${t.pokedexEspecies} esp.</span></td><td>${formatPts(item.insignias)}<span class="td-sub">${t.insignias}/${state.config.pontuacao.ginasioMaxInsignias}</span></td><td>${formatPts(item.liga)}<span class="td-sub">${leagueText}</span></td><td>${formatPts(item.duelos)}<span class="td-sub">${item.record.v}V · ${item.record.e}E · ${item.record.d}D</span></td><td><span class="td-total ${isLeader ? "is-leader" : ""}">${formatPts(item.total)}</span></td></tr>`;
         }).join("");
-        document.getElementById("scoreboardTieStrip").innerHTML = `<strong>Critério de desempate:</strong> <span>${escapeHtml(tieOrder)} → Ordem alfabética</span>`;
-        document.getElementById("raceBars").innerHTML = `<div class="section-head" style="margin-bottom:8px;"><h2 class="section-title" style="font-size:var(--t-sub);">Corrida pelo topo</h2><p class="section-meta">Referência do turno: ${formatPts(maxPts.umTurno)} pts (${ranked.length} equipes) · Teto teórico: ${formatPts(maxPts.teorico)} pts</p></div>` + ranked.map(item => {
-          const pct = Math.min(100, Math.round((item.total / maxRef) * 100));
-          return `<div class="race-row" style="--team-color:${item.team.cor};"><div class="race-head"><strong style="color:${item.team.corTexto};">${escapeHtml(item.team.nome)}</strong><span>${formatPts(item.total)} pts (${pct}%)</span></div><div class="race-track"><div class="race-fill" style="width:${pct}%;"></div></div></div>`;
-        }).join("");
+        document.getElementById("scoreboardTieStrip").innerHTML = `<strong>Desempate:</strong> <span>Uma luta extra entre os empatados.</span>`;
+        document.getElementById("raceBars").style.display = "none";
       }
 
       function renderDuels() {
@@ -1534,24 +1551,7 @@
       }
 
       function renderRegras() {
-        const p = state.config.pontuacao;
-        const activeCount = state.config.teamCount === 4 ? 4 : 3;
-        const maxPts = calcMaxPoints(p, activeCount);
-        const otherCount = activeCount === 3 ? 4 : 3;
-        const otherTurn = calcMaxPoints(p, otherCount);
-        const rows = [
-          { cat: "Pokédex da equipe", regra: "Marcos em 25 / 50 / 75 / 100 / 150 espécies (20 pts cada)", teto: p.pokedexTeto || 100 },
-          { cat: "Insígnias", regra: `${formatPts(p.ginasioPorInsignia)} pts por insígnia (máx. ${p.ginasioMaxInsignias})`, teto: p.ginasioTeto || 80 },
-          { cat: "Liga: Elite Four", regra: "Chegar ao Conselho dos Quatro", teto: p.ligaConselho || 20 },
-          { cat: "Liga: Campeão", regra: "Derrotar o Campeão da Liga", teto: p.ligaCampeao || 30 },
-          { cat: "Duelo X1", regra: `Vitória ${formatPts(p.dueloVitoria)} pts; derrota ${formatPts(p.dueloDerrota)} pts (ida e volta, 6 semanas)`, teto: p.dueloTeto || 60 },
-          { cat: "Momentos da equipe", regra: "Base, ginásio decorado e foto (10 pts cada)", teto: p.momentosTeto || 30 }
-        ];
-        document.getElementById("pointsTableBody").innerHTML = rows.map(r => {
-          const pct = Math.round((r.teto / Math.max(maxPts.teorico, 1)) * 100);
-          return `<tr><td><strong>${r.cat}</strong></td><td>${escapeHtml(r.regra)}</td><td><strong>${formatPts(r.teto)} pts</strong></td><td><span>${pct}%</span><div class="weight-track"><div class="weight-fill" style="width:${pct}%;"></div></div></td></tr>`;
-        }).join("") + `<tr><td colspan="2"><strong>Máximo teórico</strong><span class="td-sub">Em 1 turno: ${formatPts(maxPts.umTurno)} pts (${activeCount} equipes) · ${formatPts(otherTurn.umTurno)} pts (${otherCount} equipes)</span></td><td colspan="2"><strong style="color:var(--gold);font-family:var(--font-display);font-size:1.35rem;">${formatPts(maxPts.teorico)} pontos</strong></td></tr>`;
-        document.getElementById("rulesTieStrip").innerHTML = `<strong>Ordem de desempate:</strong> <span>${escapeHtml(state.config.desempate.map(k => TIE_LABELS[k] || k).join(" → "))} → Ordem alfabética</span>`;
+        /* Página Pontos e Regras agora é estática em cards (Explorar, Batalhar, Construir) */
       }
 
       function renderMods() {
