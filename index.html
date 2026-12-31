@@ -1506,7 +1506,6 @@
           const res = (state.duels[m.key] && state.duels[m.key].resultado) || "pendente";
           return duelFilter === "pendentes" ? res === "pendente" : (duelFilter === "finalizados" ? res !== "pendente" : true);
         });
-        const listEl = document.getElementById("duelsList");
         if (!filtered.length) {
           listEl.innerHTML = `<div class="opening-panel"><p style="margin:0;">Nenhum duelo encontrado neste filtro.</p></div>`;
           return;
