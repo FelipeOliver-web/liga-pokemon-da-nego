@@ -1932,5 +1932,93 @@
       setInterval(() => { if (state.config.dataInicio) renderHeroStatus(); }, 1000);
     })();
   </script>
+  <script>
+    /* Script independente de navegação, partículas e efeitos 3D (nunca trava) */
+    (() => {
+      const ROUTES = ["inicio", "equipes", "placar", "duelos", "regras", "mods", "entrar"];
+      const topbar = document.getElementById("topbar");
+      const menuToggle = document.getElementById("menuToggle");
+      const mobileDrawer = document.getElementById("mobileDrawer");
+
+      function updateNavIndicator() {
+        const ind = document.getElementById("navIndicator");
+        const activeLink = document.querySelector("#desktopNav a.active");
+        if (!ind || !activeLink) return;
+        ind.style.left = activeLink.offsetLeft + "px";
+        ind.style.width = activeLink.offsetWidth + "px";
+        ind.style.opacity = "1";
+      }
+
+      function goToRoute(route, pushHash) {
+        const target = ROUTES.includes(route) ? route : "inicio";
+        document.querySelectorAll(".page-view").forEach(sec => sec.classList.toggle("active", sec.dataset.page === target));
+        document.querySelectorAll("#desktopNav a, #mobileDrawer a").forEach(link => {
+          const active = link.dataset.route === target;
+          link.classList.toggle("active", active);
+          if (active) link.setAttribute("aria-current", "page");
+          else link.removeAttribute("aria-current");
+        });
+        if (mobileDrawer) mobileDrawer.classList.remove("open");
+        if (menuToggle) { menuToggle.setAttribute("aria-expanded", "false"); menuToggle.textContent = "Menu"; }
+        if (topbar) topbar.classList.toggle("solid", target !== "inicio");
+        updateNavIndicator();
+        if (pushHash && location.hash !== "#" + target) history.replaceState(null, "", "#" + target);
+        window.scrollTo({ top: 0, behavior: "auto" });
+      }
+
+      document.querySelectorAll("#desktopNav a, #mobileDrawer a").forEach(a => {
+        a.addEventListener("click", e => { e.preventDefault(); goToRoute(a.dataset.route, true); });
+      });
+      if (menuToggle && mobileDrawer) {
+        menuToggle.addEventListener("click", () => {
+          const open = mobileDrawer.classList.toggle("open");
+          menuToggle.setAttribute("aria-expanded", String(open));
+          menuToggle.textContent = open ? "Fechar" : "Menu";
+        });
+      }
+      window.addEventListener("hashchange", () => goToRoute((location.hash || "").replace(/^#/, "") || "inicio", false));
+      window.addEventListener("resize", updateNavIndicator);
+      goToRoute((location.hash || "").replace(/^#/, "") || "inicio", false);
+
+      /* Partículas flutuantes globais */
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const pCanvas = document.getElementById("heroParticles");
+      if (!reduceMotion && pCanvas && pCanvas.getContext) {
+        const pCtx = pCanvas.getContext("2d");
+        let pw = 0, ph = 0, parts = [];
+        const resizeP = () => {
+          pw = pCanvas.width = window.innerWidth;
+          ph = pCanvas.height = window.innerHeight;
+          parts = Array.from({ length: 36 }, (_, i) => {
+            const isLeft = i % 2 === 0;
+            return {
+              x: isLeft ? Math.random() * (pw * 0.45) : pw * 0.55 + Math.random() * (pw * 0.45),
+              y: Math.random() * ph,
+              r: 1.3 + Math.random() * 2.2,
+              vy: 0.35 + Math.random() * 0.65,
+              vx: (Math.random() - 0.5) * 0.4,
+              color: isLeft ? "#ef4444" : "#38bdf8"
+            };
+          });
+        };
+        resizeP();
+        window.addEventListener("resize", resizeP);
+        const loopP = () => {
+          if (!document.hidden) {
+            pCtx.clearRect(0, 0, pw, ph);
+            parts.forEach(p => {
+              p.y -= p.vy; p.x += p.vx;
+              if (p.y < -10) p.y = ph + 10;
+              pCtx.globalAlpha = 0.65;
+              pCtx.fillStyle = p.color;
+              pCtx.beginPath(); pCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2); pCtx.fill();
+            });
+          }
+          requestAnimationFrame(loopP);
+        };
+        requestAnimationFrame(loopP);
+      }
+    })();
+  </script>
 </body>
 </html>
