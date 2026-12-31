@@ -787,10 +787,9 @@
       <nav class="nav-links" aria-label="Navegação principal" id="desktopNav">
         <span class="nav-indicator" id="navIndicator" aria-hidden="true"></span>
         <a href="#inicio" data-route="inicio">Início</a>
-        <a href="#equipes" data-route="equipes">Equipes</a>
-        <a href="#placar" data-route="placar">Placar</a>
-        <a href="#duelos" data-route="duelos">Duelos</a>
-        <a href="#regras" data-route="regras">Pontos e Regras</a>
+        <a href="#placar" data-route="placar">Top 3 &amp; Placar</a>
+        <a href="#duelos" data-route="duelos">Eventos</a>
+        <a href="#regras" data-route="regras">Vila &amp; Regras</a>
         <a href="#mods" data-route="mods">Mods</a>
         <a href="#entrar" data-route="entrar">Entrar</a>
       </nav>
@@ -798,10 +797,9 @@
     </div>
     <nav class="mobile-drawer" id="mobileDrawer" aria-label="Navegação móvel">
       <a href="#inicio" data-route="inicio">Início</a>
-      <a href="#equipes" data-route="equipes">Equipes</a>
-      <a href="#placar" data-route="placar">Placar</a>
-      <a href="#duelos" data-route="duelos">Duelos</a>
-      <a href="#regras" data-route="regras">Pontos e Regras</a>
+      <a href="#placar" data-route="placar">Top 3 &amp; Placar</a>
+      <a href="#duelos" data-route="duelos">Eventos</a>
+      <a href="#regras" data-route="regras">Vila &amp; Regras</a>
       <a href="#mods" data-route="mods">Mods</a>
       <a href="#entrar" data-route="entrar">Entrar</a>
     </nav>
@@ -838,10 +836,29 @@
       <div class="teams-band">
         <div class="container">
           <div class="section-head">
-            <h2 class="section-title">Equipes na arena</h2>
-            <p class="section-meta"><span id="homeTeamsMeta">3 equipes confirmadas, 4 treinadores por time</span> · <a href="#placar" class="text-link">Ver placar completo</a></p>
+            <h2 class="section-title">Como funciona a Liga</h2>
+            <p class="section-meta">Servidor livre, vila na planície e eventos semanais · <a href="#placar" class="text-link">Ver Top 3 Players</a></p>
           </div>
-          <div class="scoreboard-grid" id="homeTeamsGrid"></div>
+          <div class="scoreboard-grid">
+            <article class="team-slot" style="--team-color: var(--emerald);">
+              <div class="team-info">
+                <h3 class="team-name">1. Vila na Planície</h3>
+                <p style="margin:0; font-size:var(--t-small); color:var(--muted);">Todo mundo constrói sua casa perto da galera, formando uma vila viva ao redor do spawn.</p>
+              </div>
+            </article>
+            <article class="team-slot" style="--team-color: var(--gold);">
+              <div class="team-info">
+                <h3 class="team-name">2. Jogo Livre</h3>
+                <p style="margin:0; font-size:var(--t-small); color:var(--muted);">Sem equipes fixas e sem obrigação. Cada um explora, captura e evolui no seu ritmo.</p>
+              </div>
+            </article>
+            <article class="team-slot" style="--team-color: var(--crimson);">
+              <div class="team-info">
+                <h3 class="team-name">3. Eventos Semanais</h3>
+                <p style="margin:0; font-size:var(--t-small); color:var(--muted);">Toda semana rola um campeonato competitivo valendo prêmios para o Top 3 Players!</p>
+              </div>
+            </article>
+          </div>
         </div>
       </div>
 
@@ -1028,12 +1045,19 @@
           <div class="rule-row">
             <span class="rule-num">01</span>
             <div>
-              <h3>Sem grief, roubo ou dupe</h3>
-              <p>Respeite as bases e baús das outras equipes. Nada de bugs ou duplicação.</p>
+              <h3>Casas juntas na Vila</h3>
+              <p>Construa sua casa perto dos outros jogadores na planície para formar a vila ao redor do spawn.</p>
             </div>
           </div>
           <div class="rule-row">
             <span class="rule-num">02</span>
+            <div>
+              <h3>Sem grief, roubo ou dupe</h3>
+              <p>Respeite as casas e baús dos outros jogadores. Nada de bugs ou duplicação.</p>
+            </div>
+          </div>
+          <div class="rule-row">
+            <span class="rule-num">03</span>
             <div>
               <h3>Zoeira sem humilhação</h3>
               <p>Brincadeira saudável faz parte, sempre com respeito.</p>
@@ -1491,17 +1515,20 @@
         const tWord = activeTeams.length === 4 ? "dezesseis" : "doze";
         const waUrl = sanitizeUrl(state.config.whatsappUrl);
         document.getElementById("heroTitle").innerHTML = escapeHtml(state.config.nomeEvento).replace(/(da Nego)$/i, '<span class="accent">$1</span>');
-        document.getElementById("heroCopy").textContent = `${nWord} equipes, ${tWord} treinadores e a noite da final. ${state.config.dataInicio ? "Temporada definida pela organização." : "Estreia em breve."}`;
-        document.getElementById("homeTeamsMeta").textContent = `${activeTeams.length} equipes confirmadas, 4 treinadores por time`;
+        document.getElementById("heroCopy").textContent = `12 treinadores, uma vila na planície e eventos semanais valendo prêmios. ${state.config.dataInicio ? "Temporada definida pela organização." : "Estreia em breve."}`;
+        const homeMeta = document.getElementById("homeTeamsMeta");
+        if (homeMeta) homeMeta.textContent = "Servidor livre · Top 3 premiado toda semana";
         document.getElementById("homeGroupNote").textContent = waUrl ? "Convite oficial ativo e disponível na área do grupo." : "Espaço reservado para o link de convite antes da estreia.";
         document.getElementById("heroWaFeedback").textContent = "";
 
         const grid = document.getElementById("homeTeamsGrid");
-        grid.classList.toggle("four", activeTeams.length === 4);
-        grid.innerHTML = activeTeams.map(t => {
-          const ptsLabel = standings.hasAnyPoints ? ` · ${formatPts(rankById[t.id].total)} pts` : "";
-          return `<article class="team-slot" style="--team-color:${t.cor};">${renderTeamCrest(t, "team-emblem")}<div class="team-info"><h3 class="team-name">${escapeHtml(t.nome)}</h3><div class="team-roster"><span class="roster-slots" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>4 treinadores${ptsLabel}</span></div></div></article>`;
-        }).join("");
+        if (grid) {
+          grid.classList.toggle("four", activeTeams.length === 4);
+          grid.innerHTML = activeTeams.map(t => {
+            const ptsLabel = standings.hasAnyPoints ? ` · ${formatPts(rankById[t.id].total)} pts` : "";
+            return `<article class="team-slot" style="--team-color:${t.cor};">${renderTeamCrest(t, "team-emblem")}<div class="team-info"><h3 class="team-name">${escapeHtml(t.nome)}</h3><div class="team-roster"><span class="roster-slots" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>4 treinadores${ptsLabel}</span></div></div></article>`;
+          }).join("");
+        }
 
         document.getElementById("homeFixturesList").innerHTML = standings.duelStats.matches.slice(0, 6).map(m => {
           const entry = state.duels[m.key] || {};
