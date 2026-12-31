@@ -10,7 +10,7 @@
   <meta property="og:type" content="website" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600;700&family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -65,49 +65,51 @@
       overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
     }
 
-    /* Topo e navegação */
+    /* Topo e navegação flutuante (Glassmorphism) */
     .topbar {
-      position: fixed; top: 0; left: 0; right: 0; z-index: 50;
-      background: linear-gradient(180deg, rgba(12,9,7,0.88) 0%, rgba(12,9,7,0) 100%);
-      border-bottom: 1px solid transparent;
+      position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
+      width: min(1040px, calc(100% - 28px)); z-index: 50;
+      background: rgba(12, 9, 7, 0.72);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
       transition: background-color 200ms var(--ease), border-color 200ms var(--ease);
     }
     .topbar.scrolled, .topbar.solid {
-      background: rgba(12, 9, 7, 0.96);
-      border-bottom-color: var(--line);
+      background: rgba(12, 9, 7, 0.88);
+      border-color: rgba(255, 255, 255, 0.18);
     }
     .topbar-inner {
-      max-width: 1320px; margin: 0 auto;
-      padding: 0 clamp(16px, 4vw, 40px);
-      height: 60px;
-      display: flex; align-items: center; justify-content: space-between; gap: 20px;
+      padding: 0 22px; height: 56px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
     }
     .brand {
       display: inline-flex; align-items: center; gap: 9px;
       text-decoration: none;
-      font-family: var(--font-display); font-weight: 800;
-      font-size: clamp(1.3rem, 2vw, 1.6rem);
-      letter-spacing: -0.01em; white-space: nowrap; line-height: 1;
+      font-family: "Chakra Petch", var(--font-display); font-weight: 700;
+      font-size: 1.1rem; letter-spacing: 0.02em; white-space: nowrap; line-height: 1;
     }
-    .brand-mark { width: 26px; height: 26px; color: var(--gold); flex-shrink: 0; }
-    .nav-links { display: flex; align-items: center; gap: 18px; }
+    .brand-mark { width: 22px; height: 22px; color: var(--gold); flex-shrink: 0; }
+    .nav-links { position: relative; display: flex; align-items: center; gap: 6px; }
     .nav-links a {
-      position: relative;
+      position: relative; z-index: 2;
       text-decoration: none;
-      font-size: var(--t-small); font-weight: 600;
+      font-size: 0.85rem; font-weight: 600;
       color: var(--muted); white-space: nowrap;
-      padding: 8px 0;
-      transition: color 160ms var(--ease);
+      padding: 8px 13px; border-radius: 999px;
+      transition: color 180ms var(--ease);
     }
     .nav-links a:hover, .nav-links a:focus-visible { color: var(--ink); }
-    .nav-links a.active { color: var(--gold); }
-    .nav-links a.active::after {
-      content: ""; position: absolute; left: 0; right: 0; bottom: -1px;
-      height: 2px; background: var(--gold);
-    }
-    .nav-links a.nav-admin {
-      border-left: 1px solid var(--line);
-      padding-left: 18px;
+    .nav-links a.active { color: #0c0907; font-weight: 700; }
+    .nav-links a.active::after { display: none; }
+    .nav-indicator {
+      position: absolute; top: 50%; transform: translateY(-50%);
+      height: 32px; border-radius: 999px;
+      background: linear-gradient(90deg, var(--gold), #ffd76a);
+      box-shadow: 0 0 16px rgba(255, 178, 36, 0.45);
+      transition: left 280ms var(--ease), width 280ms var(--ease), opacity 180ms;
+      z-index: 1; pointer-events: none; opacity: 0;
     }
     .menu-toggle {
       display: none; align-items: center; justify-content: center;
@@ -191,10 +193,59 @@
       align-items: end; gap: 20px 40px;
     }
     .hero-title-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+    @keyframes logoPulse {
+      0%, 100% { filter: drop-shadow(0 0 22px rgba(224, 60, 40, 0.55)) drop-shadow(0 0 42px rgba(75, 134, 255, 0.35)); }
+      50% { filter: drop-shadow(0 0 32px rgba(75, 134, 255, 0.65)) drop-shadow(0 0 54px rgba(224, 60, 40, 0.45)); }
+    }
+    .hero-logo-3d {
+      animation: logoPulse 4s ease-in-out infinite;
+      transition: transform 120ms ease-out;
+      will-change: transform;
+    }
+    .hero-particles {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 2;
+    }
+    .season-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 5px 14px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-family: "Chakra Petch", sans-serif;
+      font-size: 0.78rem; font-weight: 700; letter-spacing: 0.1em;
+      color: var(--ink); width: fit-content;
+    }
     .hero-title {
-      margin: 0; font-family: var(--font-display); font-weight: 800;
-      font-size: clamp(2.55rem, 4.5vw, 4.35rem);
-      line-height: 0.92; letter-spacing: -0.02em; text-transform: uppercase; color: var(--ink);
+      margin: 0; font-family: "Chakra Petch", var(--font-display); font-weight: 700;
+      font-size: clamp(2.35rem, 4.4vw, 4.1rem);
+      line-height: 0.96; letter-spacing: -0.02em; text-transform: uppercase; color: var(--ink);
+    }
+    .cta-btn {
+      position: relative; overflow: hidden;
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      min-height: 50px; padding: 0 26px; border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: linear-gradient(135deg, #e03c28 0%, #3b4cca 100%);
+      color: #ffffff;
+      font-family: "Chakra Petch", sans-serif;
+      font-size: 1rem; font-weight: 700; text-decoration: none;
+      cursor: pointer; white-space: nowrap;
+      box-shadow: 0 10px 28px rgba(224, 60, 40, 0.3), 0 0 20px rgba(59, 76, 202, 0.3);
+      transition: transform 180ms var(--ease), box-shadow 180ms var(--ease);
+    }
+    .cta-btn::after {
+      content: ""; position: absolute; top: 0; left: -120%; width: 60%; height: 100%;
+      background: linear-gradient(105deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+      transition: left 550ms var(--ease);
+    }
+    .cta-btn:hover::after { left: 140%; }
+    .cta-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 34px rgba(224, 60, 40, 0.45), 0 0 28px rgba(59, 76, 202, 0.45);
+    }
+    .team-slot, .team-panel {
+      transform-style: preserve-3d;
+      will-change: transform;
     }
     .hero-title .accent { color: var(--gold); }
     .hero-status {
@@ -342,7 +393,7 @@
       padding: 24px; display: flex; flex-direction: column; gap: 18px;
     }
     .team-panel-top {
-      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 10px 14px;
     }
     .team-panel-id { display: flex; align-items: center; gap: 14px; min-width: 0; }
     .team-panel-rank {
@@ -728,6 +779,7 @@
         <span id="brandTitle">Liga da Nego</span>
       </a>
       <nav class="nav-links" aria-label="Navegação principal" id="desktopNav">
+        <span class="nav-indicator" id="navIndicator" aria-hidden="true"></span>
         <a href="#inicio" data-route="inicio">Início</a>
         <a href="#equipes" data-route="equipes">Equipes</a>
         <a href="#placar" data-route="placar">Placar</a>
@@ -752,17 +804,19 @@
   <main>
     <!-- 1. INÍCIO -->
     <section id="page-inicio" class="page-view" data-page="inicio" aria-labelledby="heroTitle">
-      <div class="hero">
-        <img class="hero-backdrop" src="assets/fundo-liga.jpg" alt="" aria-hidden="true" style="filter: brightness(0.42) saturate(1.1); transform: none;" />
+      <div class="hero" id="heroParallax">
+        <img class="hero-backdrop" id="heroBgImg" src="assets/fundo-liga.jpg" alt="" aria-hidden="true" style="filter: brightness(0.42) saturate(1.1); transform: scale(1.04); transition: transform 120ms ease-out;" />
+        <canvas class="hero-particles" id="heroParticles" aria-hidden="true"></canvas>
         <div class="hero-ambient" aria-hidden="true"></div>
         <div class="hero-stage">
-          <div class="hero-frame" style="width:min(360px, 78vw); aspect-ratio: 1 / 1;">
-            <img class="hero-media" src="assets/logo-liga.jpg" alt="Logo oficial da Liga Pokémon da Nego" style="border-radius: 50%; border: 3px solid var(--gold); box-shadow: 0 18px 50px rgba(0,0,0,0.75); -webkit-mask-image: none; mask-image: none;" />
+          <div class="hero-frame hero-logo-3d" id="heroLogo3d" style="width:min(360px, 78vw); aspect-ratio: 1 / 1;">
+            <img class="hero-media" src="assets/logo-liga.jpg" alt="Logo oficial da Liga Pokémon da Nego" style="border-radius: 50%; border: 3px solid rgba(255,255,255,0.22); -webkit-mask-image: none; mask-image: none;" />
           </div>
         </div>
         <div class="hero-horizon">
           <div class="hero-horizon-inner">
             <div class="hero-title-col">
+              <span class="season-badge">TEMPORADA 1 • EM BREVE</span>
               <h1 class="hero-title" id="heroTitle">Liga Pokémon <span class="accent">da Nego</span></h1>
               <div class="hero-status" id="heroStatus" aria-live="polite"></div>
             </div>
@@ -1722,9 +1776,91 @@
         if (target === "admin") renderAdmin();
         setDrawerOpen(false);
         syncTopbar();
+        updateNavIndicator();
         if (pushHash && location.hash !== `#${target}`) history.replaceState(null, "", `#${target}`);
         window.scrollTo({ top: 0, behavior: "auto" });
       }
+
+      function updateNavIndicator() {
+        const ind = document.getElementById("navIndicator");
+        const activeLink = document.querySelector("#desktopNav a.active");
+        if (!ind || !activeLink) return;
+        ind.style.left = `${activeLink.offsetLeft}px`;
+        ind.style.width = `${activeLink.offsetWidth}px`;
+        ind.style.opacity = "1";
+      }
+      window.addEventListener("resize", updateNavIndicator);
+
+      /* Parallax 3D no Hero + Partículas (fagulhas vermelhas à esquerda, raios azuis à direita) */
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const heroEl = document.getElementById("heroParallax");
+      const heroBg = document.getElementById("heroBgImg");
+      const heroLogo = document.getElementById("heroLogo3d");
+      if (!reduceMotion && heroEl && heroBg && heroLogo) {
+        heroEl.addEventListener("mousemove", e => {
+          const rect = heroEl.getBoundingClientRect();
+          const x = (e.clientX - rect.left) / rect.width - 0.5;
+          const y = (e.clientY - rect.top) / rect.height - 0.5;
+          heroBg.style.transform = `scale(1.04) translate(${-x * 14}px, ${-y * 10}px)`;
+          heroLogo.style.transform = `translate(${x * 24}px, ${y * 18}px) rotateY(${x * 8}deg) rotateX(${-y * 8}deg)`;
+        });
+        heroEl.addEventListener("mouseleave", () => {
+          heroBg.style.transform = "scale(1.04)";
+          heroLogo.style.transform = "none";
+        });
+      }
+
+      const pCanvas = document.getElementById("heroParticles");
+      if (!reduceMotion && pCanvas && pCanvas.getContext) {
+        const pCtx = pCanvas.getContext("2d");
+        let pw = 0, ph = 0, parts = [];
+        const resizeP = () => {
+          pw = pCanvas.width = pCanvas.offsetWidth;
+          ph = pCanvas.height = pCanvas.offsetHeight;
+          parts = Array.from({ length: 34 }, (_, i) => {
+            const isLeft = i % 2 === 0;
+            return {
+              x: isLeft ? Math.random() * (pw * 0.45) : pw * 0.55 + Math.random() * (pw * 0.45),
+              y: Math.random() * ph,
+              r: 1.2 + Math.random() * 2.2,
+              vy: 0.35 + Math.random() * 0.65,
+              vx: (Math.random() - 0.5) * 0.4,
+              color: isLeft ? "#ef4444" : "#38bdf8"
+            };
+          });
+        };
+        resizeP();
+        window.addEventListener("resize", resizeP);
+        const loopP = () => {
+          if (!document.hidden) {
+            pCtx.clearRect(0, 0, pw, ph);
+            parts.forEach(p => {
+              p.y -= p.vy; p.x += p.vx;
+              if (p.y < -10) { p.y = ph + 10; }
+              pCtx.globalAlpha = 0.65;
+              pCtx.fillStyle = p.color;
+              pCtx.beginPath(); pCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2); pCtx.fill();
+            });
+          }
+          requestAnimationFrame(loopP);
+        };
+        requestAnimationFrame(loopP);
+      }
+
+      /* 3D Tilt nos cards de Equipes */
+      document.addEventListener("mousemove", e => {
+        if (reduceMotion) return;
+        const card = e.target.closest(".team-slot, .team-panel");
+        if (!card) return;
+        const r = card.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - 0.5;
+        const y = (e.clientY - r.top) / r.height - 0.5;
+        card.style.transform = `perspective(700px) rotateY(${x * 6}deg) rotateX(${-y * 6}deg) translateY(-3px)`;
+      });
+      document.addEventListener("mouseout", e => {
+        const card = e.target.closest(".team-slot, .team-panel");
+        if (card && !card.contains(e.relatedTarget)) card.style.transform = "";
+      });
 
       window.addEventListener("scroll", syncTopbar, { passive: true });
       window.addEventListener("hashchange", () => goToRoute((location.hash || "").replace(/^#/, "") || "inicio", false));
