@@ -1919,7 +1919,7 @@
         } catch (_) {}
       }
 
-      renderPublicPages();
+      try { renderPublicPages(); } catch (e) { console.error(e); }
       goToRoute((location.hash || "").replace(/^#/, "") || "inicio", false);
       syncFromSupabase();
       if (sbClient) {
