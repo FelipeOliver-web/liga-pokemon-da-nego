@@ -730,6 +730,10 @@
       html { scroll-behavior: auto; }
       *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
     }
+    #page-equipes { background: linear-gradient(180deg, rgba(7,16,28,0.88), rgba(7,16,28,0.96)), url('assets/bg-nido.jpg') center/cover fixed; }
+    #page-placar  { background: linear-gradient(180deg, rgba(7,16,28,0.88), rgba(7,16,28,0.96)), url('assets/bg-lugia.jpg') center/cover fixed; }
+    #page-duelos  { background: linear-gradient(180deg, rgba(7,16,28,0.88), rgba(7,16,28,0.96)), url('assets/bg-garchomp.jpg') center/cover fixed; }
+    #page-regras  { background: linear-gradient(180deg, rgba(7,16,28,0.88), rgba(7,16,28,0.96)), url('assets/bg-floresta.jpg') center/cover fixed; }
   </style>
 </head>
 <body>
@@ -915,6 +919,23 @@
         </div>
         <div class="tie-strip" id="scoreboardTieStrip"></div>
         <div class="race-bars" id="raceBars"></div>
+        <div style="margin-top:28px;">
+          <h2 class="section-title" style="margin-bottom:14px;">Top 3 Jogadores</h2>
+          <div class="teams-detail-list" id="topPlayersGrid">
+            <article class="team-panel" style="--team-color: var(--gold);">
+              <div class="team-panel-top"><strong>#1 — A definir</strong><span class="team-panel-rank is-leader">0 pts</span></div>
+              <span class="roster-tag">Equipe: A definir</span>
+            </article>
+            <article class="team-panel" style="--team-color: var(--silver, #94a3b8);">
+              <div class="team-panel-top"><strong>#2 — A definir</strong><span class="team-panel-rank">0 pts</span></div>
+              <span class="roster-tag">Equipe: A definir</span>
+            </article>
+            <article class="team-panel" style="--team-color: #cd7f32;">
+              <div class="team-panel-top"><strong>#3 — A definir</strong><span class="team-panel-rank">0 pts</span></div>
+              <span class="roster-tag">Equipe: A definir</span>
+            </article>
+          </div>
+        </div>
       </div>
     </section>
 
