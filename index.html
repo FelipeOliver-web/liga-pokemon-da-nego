@@ -969,36 +969,36 @@
           <div class="rule-row">
             <span class="rule-num">01</span>
             <div>
-              <h3>Respeito e sem grief</h3>
-              <p>Bases, construções e baús das demais equipes são invioláveis. Qualquer conflito é analisado pela organização.</p>
+              <h3>Jogar sem obrigação</h3>
+              <p>O foco é a diversão da galera. Cada um joga no seu ritmo, sem pressão.</p>
             </div>
           </div>
           <div class="rule-row">
             <span class="rule-num">02</span>
             <div>
-              <h3>Trocas justas</h3>
-              <p>Trocas de Pokémon e itens devem ser combinadas em comum acordo entre os jogadores, sem aproveitamento.</p>
+              <h3>Sem grief, roubo ou dupe</h3>
+              <p>Bases, construções e baús das demais equipes são invioláveis. Proibido usar bugs ou duplicar itens.</p>
             </div>
           </div>
           <div class="rule-row">
             <span class="rule-num">03</span>
             <div>
-              <h3>Level cap da semana</h3>
-              <p>Todas as equipes seguem o limite de nível divulgado pela organização antes de cada rodada ou ginásio.</p>
+              <h3>Zoeira sem humilhação</h3>
+              <p>Brincadeira e provocação saudável fazem parte, mas sempre com respeito entre os amigos.</p>
             </div>
           </div>
           <div class="rule-row">
             <span class="rule-num">04</span>
             <div>
-              <h3>Composição livre</h3>
-              <p>Cada equipe tem 4 treinadores, sem restrição de tipo Pokémon. As insígnias contam apenas uma vez por equipe.</p>
+              <h3>Duelos em ida e volta (6 semanas)</h3>
+              <p>3 equipes, 1 luta por semana. Cada jogador representa a equipe uma vez, permitindo substituto sem punição.</p>
             </div>
           </div>
           <div class="rule-row">
             <span class="rule-num">05</span>
             <div>
-              <h3>Lançamento oficial</h3>
-              <p>Somente o dono da liga registra e valida pontos, insígnias e placares finais de cada duelo.</p>
+              <h3>A organização resolve conflitos</h3>
+              <p>Qualquer dúvida ou conflito de regra é decidido pela organização da liga.</p>
             </div>
           </div>
           <div class="rule-row">
@@ -1122,20 +1122,20 @@
         mostrarAvisoTeste: false,
         desempate: ["insignias", "liga", "pokedex"],
         pontuacao: {
-          pokedexFaixa1Limite: 100,
-          pokedexFaixa1Pts: 1,
-          pokedexFaixa2Limite: 200,
-          pokedexFaixa2Pts: 0.5,
-          pokedexTeto: 150,
-          ginasioPorInsignia: 15,
+          pokedexMarcos: [25, 50, 75, 100, 150],
+          pokedexPorMarco: 20,
+          pokedexTeto: 100,
+          ginasioPorInsignia: 10,
           ginasioMaxInsignias: 8,
-          ginasioTeto: 120,
+          ginasioTeto: 80,
           ligaConselho: 20,
-          ligaCampeao: 60,
+          ligaCampeao: 30,
           dueloVitoria: 15,
           dueloEmpate: 0,
-          dueloDerrota: 0,
-          dueloTeto: 60
+          dueloDerrota: 5,
+          dueloTeto: 60,
+          momentosPorItem: 10,
+          momentosTeto: 30
         }
       };
 
@@ -1244,9 +1244,9 @@
 
       function calcPokedexPts(species, p) {
         const n = Math.max(0, Math.floor(Number(species) || 0));
-        const f1 = Math.min(n, p.pokedexFaixa1Limite);
-        const f2 = Math.max(0, Math.min(n, p.pokedexFaixa2Limite) - p.pokedexFaixa1Limite);
-        return Math.min(p.pokedexTeto, f1 * p.pokedexFaixa1Pts + f2 * p.pokedexFaixa2Pts);
+        const marcos = Array.isArray(p.pokedexMarcos) ? p.pokedexMarcos : [25, 50, 75, 100, 150];
+        const atingidos = marcos.filter(m => n >= m).length;
+        return Math.min(p.pokedexTeto || 100, atingidos * (p.pokedexPorMarco || 20));
       }
 
       function calcGymPts(badges, p) {
@@ -1262,9 +1262,8 @@
       }
 
       function calcMaxPoints(p, teamCount) {
-        const base = p.pokedexTeto + p.ginasioTeto + p.ligaConselho + p.ligaCampeao;
-        const duelsPerTeam = Math.max(0, teamCount - 1);
-        return { teorico: base + p.dueloTeto, umTurno: base + Math.min(p.dueloTeto, duelsPerTeam * p.dueloVitoria), duelsPerTeam };
+        const base = (p.pokedexTeto || 100) + (p.ginasioTeto || 80) + (p.ligaConselho || 20) + (p.ligaCampeao || 30) + (p.momentosTeto || 30);
+        return { teorico: base + (p.dueloTeto || 60), umTurno: base + (p.dueloTeto || 60), duelsPerTeam: Math.max(0, (teamCount - 1) * 2) };
       }
 
       function calcDuelStats(teams, duelsMap, p) {
@@ -1541,11 +1540,12 @@
         const otherCount = activeCount === 3 ? 4 : 3;
         const otherTurn = calcMaxPoints(p, otherCount);
         const rows = [
-          { cat: "Pokédex", regra: `${formatPts(p.pokedexFaixa1Pts)} pt até ${p.pokedexFaixa1Limite} espécies; ${formatPts(p.pokedexFaixa2Pts)} pt de ${p.pokedexFaixa1Limite + 1} a ${p.pokedexFaixa2Limite}`, teto: p.pokedexTeto },
-          { cat: "Ginásios", regra: `${formatPts(p.ginasioPorInsignia)} pts por insígnia (máx. ${p.ginasioMaxInsignias}, 1x por equipe)`, teto: p.ginasioTeto },
-          { cat: "Liga: Elite Four", regra: "Chegar ao Conselho dos Quatro", teto: p.ligaConselho },
-          { cat: "Liga: Campeão", regra: "Derrotar o Campeão da Liga (soma-se ao Conselho)", teto: p.ligaCampeao },
-          { cat: "Duelo X1", regra: `Vitória ${formatPts(p.dueloVitoria)} pts; empate ${formatPts(p.dueloEmpate)} pts; derrota ${formatPts(p.dueloDerrota)} pts`, teto: p.dueloTeto }
+          { cat: "Pokédex da equipe", regra: "Marcos em 25 / 50 / 75 / 100 / 150 espécies (20 pts cada)", teto: p.pokedexTeto || 100 },
+          { cat: "Insígnias", regra: `${formatPts(p.ginasioPorInsignia)} pts por insígnia (máx. ${p.ginasioMaxInsignias})`, teto: p.ginasioTeto || 80 },
+          { cat: "Liga: Elite Four", regra: "Chegar ao Conselho dos Quatro", teto: p.ligaConselho || 20 },
+          { cat: "Liga: Campeão", regra: "Derrotar o Campeão da Liga", teto: p.ligaCampeao || 30 },
+          { cat: "Duelo X1", regra: `Vitória ${formatPts(p.dueloVitoria)} pts; derrota ${formatPts(p.dueloDerrota)} pts (ida e volta, 6 semanas)`, teto: p.dueloTeto || 60 },
+          { cat: "Momentos da equipe", regra: "Base, ginásio decorado e foto (10 pts cada)", teto: p.momentosTeto || 30 }
         ];
         document.getElementById("pointsTableBody").innerHTML = rows.map(r => {
           const pct = Math.round((r.teto / Math.max(maxPts.teorico, 1)) * 100);
