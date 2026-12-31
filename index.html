@@ -864,28 +864,21 @@
 
       <div class="league-band">
         <div class="container">
-          <div class="league-split">
-            <div>
-              <div class="section-head" style="margin-bottom:0;">
-                <h2 class="section-title">Confrontos da fase inicial</h2>
-                <p class="section-meta">Todos contra todos · <a href="#duelos" class="text-link">Abrir calendário</a></p>
-              </div>
-              <div class="fixtures-list" id="homeFixturesList"></div>
-            </div>
-            <aside class="opening-panel">
-              <img src="assets/cena-floresta.jpg" alt="Cenário pixel art da floresta" style="width:100%; height:180px; object-fit:cover; border-radius:10px; margin-bottom:16px; border:1px solid var(--line);" />
-              <h2 id="homeOpeningTitle">Abertura em breve</h2>
-              <p>A data oficial de início e os resultados atualizados serão publicados pela organização. Consulte as regras provisórias e a lista de mods em avaliação antes da estreia.</p>
-              <div class="group-slot">
-                Grupo oficial no WhatsApp
-                <span id="homeGroupNote">Espaço reservado para o link de convite antes da estreia.</span>
-              </div>
-              <div class="join-actions">
-                <a href="#entrar" class="btn-ghost">Área do grupo</a>
-                <a href="#regras" class="btn-ghost">Pontos e regras</a>
+            <aside class="opening-panel" style="grid-column: 1 / -1; display:grid; grid-template-columns: minmax(220px, 340px) 1fr; gap:24px; align-items:center;">
+              <img src="assets/cena-floresta.jpg" alt="Cenário pixel art da floresta" style="width:100%; height:220px; object-fit:cover; border-radius:12px; border:1px solid var(--line);" />
+              <div>
+                <h2 id="homeOpeningTitle">Abertura em breve</h2>
+                <p>12 treinadores construindo uma vila juntos na planície, jogando no próprio ritmo e disputando eventos semanais valendo prêmios para o Top 3.</p>
+                <div class="group-slot">
+                  Grupo oficial no WhatsApp
+                  <span id="homeGroupNote">Convite ativo para os participantes da liga.</span>
+                </div>
+                <div class="join-actions">
+                  <a href="#entrar" class="btn-ghost">Área do grupo</a>
+                  <a href="#regras" class="btn-ghost">Vila e Regras</a>
+                </div>
               </div>
             </aside>
-          </div>
         </div>
       </div>
     </section>
@@ -950,105 +943,63 @@
         <div class="page-head">
           <div>
             <h1 class="page-title" id="duelosTitle">Eventos Semanais</h1>
-            <p class="page-lead" id="duelosLead">Toda semana um evento competitivo diferente. Os 3 melhores colocados ganham prêmios no servidor!</p>
+            <p class="page-lead" id="duelosLead">Toda semana um campeonato competitivo diferente. Os 3 melhores players levam prêmios!</p>
           </div>
         </div>
         <div class="teams-detail-list">
           <article class="team-panel" style="--team-color: var(--gold);">
-            <div class="team-panel-top"><strong>Semana 1 — Torneio de Abertura</strong><span class="team-panel-rank is-leader">Em breve</span></div>
-            <span class="roster-tag">Premiação para o Top 3 Players</span>
+            <div class="team-panel-top"><strong>Semana 1 — Torneio 1v1</strong><span class="team-panel-rank is-leader">Em breve</span></div>
+            <span class="roster-tag">Jogador 1 × Jogador 2 · Top 3 premiado</span>
           </article>
           <article class="team-panel" style="--team-color: var(--emerald);">
             <div class="team-panel-top"><strong>Semana 2 — Desafio da Vila</strong><span class="team-panel-rank">Em breve</span></div>
-            <span class="roster-tag">Premiação para o Top 3 Players</span>
+            <span class="roster-tag">Jogador 1 × Jogador 2 · Top 3 premiado</span>
           </article>
           <article class="team-panel" style="--team-color: var(--crimson);">
-            <div class="team-panel-top"><strong>Semana 3 — Copa X1</strong><span class="team-panel-rank">Em breve</span></div>
-            <span class="roster-tag">Premiação para o Top 3 Players</span>
+            <div class="team-panel-top"><strong>Semana 3 — Copa Livre</strong><span class="team-panel-rank">Em breve</span></div>
+            <span class="roster-tag">Jogador 1 × Jogador 2 · Top 3 premiado</span>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- 5. PONTOS E REGRAS -->
+    <!-- 5. VILA & REGRAS -->
     <section id="page-regras" class="page-view" data-page="regras" aria-labelledby="regrasTitle">
       <div class="page-shell">
         <div class="page-head">
           <div>
-            <h1 class="page-title" id="regrasTitle">Pontos e Regras</h1>
-            <p class="page-lead">Sem meta e sem obrigação. Jogue no seu ritmo.</p>
+            <h1 class="page-title" id="regrasTitle">Vila &amp; Regras</h1>
+            <p class="page-lead">Servidor livre para jogar no seu ritmo, com vila comunitária e eventos competitivos toda semana.</p>
           </div>
         </div>
 
-        <h2 class="section-title" style="margin-bottom:18px;">Como ganhar pontos</h2>
-        <div class="teams-detail-list" id="pointsCardsGrid">
-          <article class="team-panel" style="--team-color: var(--emerald);">
-            <h3 class="team-name" style="color:var(--emerald-hi);">Explorar</h3>
-            <div style="display:flex; flex-direction:column; gap:14px; margin-top:6px;">
-              <div>
-                <div style="font-family:var(--font-display); font-size:2rem; font-weight:800; color:var(--ink); line-height:1;">+5 pts</div>
-                <p style="margin:4px 0 0; font-size:var(--t-small); color:var(--muted);">A cada 10 espécies novas na Pokédex da equipe.</p>
-              </div>
-              <div style="border-top:1px solid var(--line); padding-top:12px;">
-                <div style="font-family:var(--font-display); font-size:2rem; font-weight:800; color:var(--ink); line-height:1;">+10 pts</div>
-                <p style="margin:4px 0 0; font-size:var(--t-small); color:var(--muted);">Cada insígnia nova, de qualquer região.</p>
-              </div>
-            </div>
-          </article>
-
-          <article class="team-panel" style="--team-color: var(--crimson);">
-            <h3 class="team-name" style="color:var(--crimson-hi);">Batalhar</h3>
-            <div style="display:flex; flex-direction:column; gap:14px; margin-top:6px;">
-              <div>
-                <div style="font-family:var(--font-display); font-size:2rem; font-weight:800; color:var(--ink); line-height:1;">+20 pts</div>
-                <p style="margin:4px 0 0; font-size:var(--t-small); color:var(--muted);">Elite Four (uma vez por região).</p>
-              </div>
-              <div style="border-top:1px solid var(--line); padding-top:12px;">
-                <div style="font-family:var(--font-display); font-size:2rem; font-weight:800; color:var(--ink); line-height:1;">+30 pts</div>
-                <p style="margin:4px 0 0; font-size:var(--t-small); color:var(--muted);">Campeão (uma vez por região).</p>
-              </div>
-              <div style="border-top:1px solid var(--line); padding-top:12px;">
-                <div style="font-family:var(--font-display); font-size:2rem; font-weight:800; color:var(--ink); line-height:1;">+15 / +5 pts</div>
-                <p style="margin:4px 0 0; font-size:var(--t-small); color:var(--muted);">Luta da semana: vitória 15, derrota 5.</p>
-              </div>
-            </div>
-          </article>
-
-          <article class="team-panel" style="--team-color: var(--gold);">
-            <h3 class="team-name" style="color:var(--gold);">Construir</h3>
-            <div style="display:flex; flex-direction:column; gap:14px; margin-top:6px;">
-              <div>
-                <div style="font-family:var(--font-display); font-size:2rem; font-weight:800; color:var(--ink); line-height:1;">+10 pts</div>
-                <p style="margin:4px 0 0; font-size:var(--t-small); color:var(--muted);">Momento da equipe (base, construção, foto), máx. 1 por semana.</p>
-              </div>
-            </div>
-          </article>
-        </div>
-
-        <div class="tie-strip" id="rulesTieStrip" style="margin-top:22px;">
-          <strong>Desempate:</strong> <span>Uma luta extra entre os empatados.</span>
-        </div>
-
-        <div class="rules-list">
+        <div class="rules-list" style="margin-top:0;">
           <div class="rule-row">
             <span class="rule-num">01</span>
             <div>
               <h3>Casas juntas na Vila</h3>
-              <p>Construa sua casa perto dos outros jogadores na planície para formar a vila ao redor do spawn.</p>
+              <p>Todo mundo constrói sua casa perto uma da outra na planície, formando uma vila viva ao redor do spawn.</p>
             </div>
           </div>
           <div class="rule-row">
             <span class="rule-num">02</span>
             <div>
-              <h3>Sem grief, roubo ou dupe</h3>
-              <p>Respeite as casas e baús dos outros jogadores. Nada de bugs ou duplicação.</p>
+              <h3>Eventos Semanais com Prêmios</h3>
+              <p>Toda semana acontece um evento competitivo para quem quiser disputar. O Top 3 ganha prêmios no servidor.</p>
             </div>
           </div>
           <div class="rule-row">
             <span class="rule-num">03</span>
             <div>
+              <h3>Sem grief, roubo ou dupe</h3>
+              <p>Respeite as casas e baús dos outros jogadores. Nada de bugs ou duplicação de itens.</p>
+            </div>
+          </div>
+          <div class="rule-row">
+            <span class="rule-num">04</span>
+            <div>
               <h3>Zoeira sem humilhação</h3>
-              <p>Brincadeira saudável faz parte, sempre com respeito.</p>
+              <p>Brincadeira saudável faz parte, sempre com respeito entre os amigos.</p>
             </div>
           </div>
         </div>
