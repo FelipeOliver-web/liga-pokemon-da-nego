@@ -820,20 +820,20 @@
         <div class="hero-horizon">
           <div class="hero-horizon-inner">
             <div class="hero-title-col">
-              <span class="season-badge">TEMPORADA 1 • EM BREVE</span>
+              <span class="season-badge">TEMPORADA 1 • ESTREIA 03/01 ÀS 12H</span>
               <h1 class="hero-title" id="heroTitle">Liga Pokémon <span class="accent">da Nego</span></h1>
               <div class="hero-status" id="heroStatus" aria-live="polite"></div>
             </div>
             <div class="hero-action-col">
               <p class="hero-copy" id="heroCopy">12 treinadores, uma vila na planície e eventos semanais valendo prêmios.</p>
               <button type="button" class="cta-btn" id="heroWaBtn">Entrar no grupo do WhatsApp</button>
-              <div style="display:inline-flex; align-items:center; gap:8px; flex-wrap:wrap; background:rgba(13,26,44,0.85); border:1px solid var(--line); border-radius:10px; padding:8px 12px;">
-                <span style="font-size:0.82rem; color:var(--muted);">IP:</span>
-                <code id="serverIpText" style="font-family:var(--font-mono, monospace); font-size:0.9rem; color:var(--gold); font-weight:700;">enx-cirion-111.enx.host:10488</code>
-                <button type="button" class="btn-ghost" id="copyIpBtn" style="min-height:32px; padding:0 12px; font-size:0.8rem;">Copiar IP</button>
-              </div>
               <p class="cta-feedback" id="heroWaFeedback" role="status" aria-live="polite"></p>
             </div>
+          </div>
+          <div style="margin:22px auto 0; max-width:560px; display:flex; align-items:center; justify-content:center; gap:14px; flex-wrap:wrap; background:rgba(13,26,44,0.92); border:2px solid var(--gold); border-radius:16px; padding:14px 22px; box-shadow:0 0 28px rgba(56,189,248,0.28);">
+            <span style="font-family:'Chakra Petch',sans-serif; font-size:0.9rem; font-weight:700; color:var(--muted); letter-spacing:0.06em;">IP DO SERVIDOR</span>
+            <code id="serverIpText" style="font-family:var(--font-mono, monospace); font-size:1.15rem; color:var(--ink); font-weight:800;">enx-cirion-111.enx.host:10488</code>
+            <button type="button" class="cta-btn" id="copyIpBtn" style="min-height:42px; padding:0 20px; font-size:0.92rem;">Copiar IP</button>
           </div>
         </div>
       </div>
@@ -1116,7 +1116,7 @@
       const DEFAULT_CONFIG = {
         nomeEvento: "Liga Pokémon da Nego",
         nomeCurto: "Liga da Nego",
-        dataInicio: "",
+        dataInicio: "2027-01-03T12:00",
         whatsappUrl: "https://chat.whatsapp.com/E4v0Ji5sYyr4gV0ZvVzMXP",
         teamCount: 3,
         mostrarAvisoTeste: false,
